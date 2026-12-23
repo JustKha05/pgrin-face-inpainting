@@ -134,10 +134,3 @@ python test_fine.py --img_file datasets/images --mask_file datasets/mask_eyeglas
 - E3 cần output E1, E4 cần output E2. Thêm notebook output tương ứng trong Kaggle Add Input.
 - `evaluate.py` hỗ trợ đánh giá coarse/fine và xuất CSV, `audit_data.py` kiểm tra dữ liệu và tạo split.
 
-## 7. Nguồn và giấy phép
-
-- Dự án gốc: [sys706/PGRINet](https://github.com/sys706/PGRINet), bài báo [Joint pluralistic generation and realistic inpainting of occluded facial images](https://doi.org/10.1016/j.patcog.2026.113670).
-- Repo nhóm được đối chiếu: [hai663/PGRIN](https://github.com/hai663/PGRIN), commit `44541fe`.
-- [Nhật ký thay đổi chi tiết](CHANGELOG.vi.md).
-- Mã nguồn gốc theo [MIT License](LICENSE), dữ liệu và ảnh mẫu theo điều kiện của nguồn dữ liệu tương ứng.
-
