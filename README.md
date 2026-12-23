@@ -78,6 +78,26 @@ E1 và E2 có cùng ngân sách huấn luyện coarse; E3 và E4 có thêm cùng
 
 [Bảng CSV tổng hợp](results/summary.csv) được tính trực tiếp từ dữ liệu đánh giá đã xuất. Mỗi folder E1–E4 gồm `metrics.csv` (500 mẫu của mỗi stage), `diversity.csv`, cấu hình, loss log, log Kaggle và ảnh minh họa. E3/E4 có thêm so sánh theo cặp coarse–fine. FID chưa được tính trong bốn thí nghiệm này.
 
+### Kết quả Fine stage của E3 và E4
+
+Các giá trị Coarse và Fine dưới đây được đo theo cặp trong cùng lần đánh giá, trên 100 ảnh validation với 5 mẫu sinh mỗi ảnh. Mỗi Fine model được huấn luyện 5.000 bước trên checkpoint coarse đã đóng băng.
+
+| Metric | E3 Coarse | E3 Fine | E3 Δ Fine − Coarse | E4 Coarse | E4 Fine | E4 Δ Fine − Coarse |
+|---|---:|---:|---:|---:|---:|---:|
+| PSNR ↑ (dB) | 26.017704 | 25.587480 | -0.430224 | 26.712285 | 26.389649 | -0.322636 |
+| Hole PSNR ↑ (dB) | 18.686659 | 18.256435 | -0.430224 | 19.381240 | 19.058604 | -0.322636 |
+| Hole MAE ↓ | 0.084569 | 0.094351 | +0.009783 | 0.077785 | 0.085643 | +0.007857 |
+| SSIM ↑ | 0.909977 | 0.905868 | -0.004110 | 0.914950 | 0.910969 | -0.003981 |
+| LPIPS ↓ | 0.062326 | 0.074746 | +0.012419 | 0.060742 | 0.073667 | +0.012925 |
+| Pairwise LPIPS (đa dạng) | 0.003022 | 0.002491 | -0.000531 | 0.002047 | 0.001679 | -0.000368 |
+| Best-of-5 Hole PSNR ↑ (dB) | 18.735696 | 18.299628 | -0.436068 | 19.429823 | 19.101319 | -0.328504 |
+
+**E3:** Fine làm Hole MAE tăng khoảng 11.6% và LPIPS tăng khoảng 19.9% so với coarse E1 tương ứng. Thực nghiệm này cho thấy Fine khởi tạo mới chưa cải thiện chất lượng ở 5.000 bước. [CSV so sánh coarse–fine E3](results/E3/comparison_coarse_fine.csv) · [Metrics từng mẫu](results/E3/evaluation/metrics.csv) · [Diversity](results/E3/evaluation/diversity.csv).
+
+**E4:** Hole Loss giúp E4 có Hole PSNR cao hơn E3 khoảng 0.802 dB và Hole MAE thấp hơn khoảng 9.2%. Tuy nhiên, khi so sánh Fine với coarse E2 trong cùng thực nghiệm, Hole MAE tăng khoảng 10.1% và LPIPS tăng khoảng 21.3%. E4 vẫn chưa vượt qua chất lượng coarse E2. [CSV so sánh coarse–fine E4](results/E4/comparison_coarse_fine.csv) · [Metrics từng mẫu](results/E4/evaluation/metrics.csv) · [Diversity](results/E4/evaluation/diversity.csv).
+
+[Bảng so sánh E1–E4 xuất từ notebook E4](results/E4/comparison_e1_e2_e3_e4.csv).
+
 ### Minh họa định tính
 
 | E1 — Coarse baseline | E2 — Coarse + Hole Loss |
