@@ -1,0 +1,56 @@
+--------------Options--------------
+batchSize: 1
+beta1: 0.5
+beta2: 0.9
+checkpoints_dir: /kaggle/working/experiments/E1_coarse_10000steps/checkpoints
+checkpoints_dir_fine: ./checkpoints_train_fine
+continue_train: False
+display_freq: 100
+display_id: 0
+display_port: 8097
+display_single_pane_ncols: 0
+display_winsize: 256
+fineSize: [256, 256]
+fine_mean: False
+gan_mode: lsgan
+gpu_ids: 0
+img_file: /kaggle/temp/pgrin-data/images/images
+isTrain: True
+iter_count: 0
+lambda_g: 0.1
+lambda_hole: 0.0
+lambda_kl: 20.0
+lambda_l1: 1
+lambda_per: 1
+lambda_sty: 250
+loadSize: [266, 266]
+lr: 0.0001
+lr_policy: lambda
+mask_file: /kaggle/temp/pgrin-data/mask_eyeglasses/mask_eyeglasses
+mask_type: [0]
+max_steps: 10000
+model: DFace
+model_fine: DFace_Fine
+nThreads: 2
+name: baseline
+name_fine: experiment_name_fine
+niter: 100
+niter_decay: 100
+no_augment: False
+no_flip: False
+no_html: True
+no_rotation: False
+no_shuffle: False
+output_scale: 4
+print_freq: 100
+prior_file: none
+resize_or_crop: resize
+save_iters_freq: 1000
+save_latest_freq: 500
+seed: 42
+start_iter: 0
+trainData: /kaggle/working/audit/train_names.npy
+train_paths: two
+which_iter: latest
+which_iter_fine: latest
+----------------End----------------

@@ -1,0 +1,86 @@
+[
+  {
+    "experiment": "E1",
+    "stage": "coarse",
+    "path": "checkpoints/E1/baseline/latest_net_E.pth",
+    "bytes": 75362211,
+    "sha256": "a1953b6c75d6aae60b596a6f95f87bffd84439e6f81c0b304592caac75665a34"
+  },
+  {
+    "experiment": "E1",
+    "stage": "coarse",
+    "path": "checkpoints/E1/baseline/latest_net_G.pth",
+    "bytes": 12025023,
+    "sha256": "11f7dbaa4be052dc334a5615fe25bf3a9c7397d8fe4cf2033863aec700ac9302"
+  },
+  {
+    "experiment": "E1",
+    "stage": "coarse",
+    "path": "checkpoints/E1/baseline/latest_net_D.pth",
+    "bytes": 11139845,
+    "sha256": "6f8015d828b0c44f2c629b3c1d8bec92efc1cabee5315861b45d32a4cca0dae7"
+  },
+  {
+    "experiment": "E2",
+    "stage": "coarse",
+    "path": "checkpoints/E2/baseline/latest_net_E.pth",
+    "bytes": 75362211,
+    "sha256": "213f9439e9493e2061625cb3ef4e701a1006d3f337c73c18cc6f26ad1285d807"
+  },
+  {
+    "experiment": "E2",
+    "stage": "coarse",
+    "path": "checkpoints/E2/baseline/latest_net_G.pth",
+    "bytes": 12025023,
+    "sha256": "454ac0958f54ed869a24481e036069ac87b24ee47e5c069cef490e361470a2f5"
+  },
+  {
+    "experiment": "E2",
+    "stage": "coarse",
+    "path": "checkpoints/E2/baseline/latest_net_D.pth",
+    "bytes": 11139845,
+    "sha256": "24eedb81d1d6b4d948e59e13a0a82cacf0503bb7405479ca2d29baed9c7e1b9a"
+  },
+  {
+    "experiment": "E3",
+    "stage": "fine",
+    "path": "checkpoints/E3/refine/latest_net_E.pth",
+    "bytes": 75362211,
+    "sha256": "37e7d5c1c897e3651ec86296570e0575559651f0fb4453a9cdbebc9b6fca8a2b"
+  },
+  {
+    "experiment": "E3",
+    "stage": "fine",
+    "path": "checkpoints/E3/refine/latest_net_G.pth",
+    "bytes": 12025023,
+    "sha256": "cb37a909bad5a06d10f84de1c25442aece24937859db19ae383bb56ae4559314"
+  },
+  {
+    "experiment": "E3",
+    "stage": "fine",
+    "path": "checkpoints/E3/refine/latest_net_D.pth",
+    "bytes": 11139845,
+    "sha256": "21f263a898a343fad3991058b3c6e59d5f5bad08fe039b481c2336448f305323"
+  },
+  {
+    "experiment": "E4",
+    "stage": "fine",
+    "path": "checkpoints/E4/refine/latest_net_E.pth",
+    "bytes": 75362211,
+    "sha256": "6cddd596e3eda0789cba8b1211a0f6130cdf820d53e7749adbfb9f9997c30507"
+  },
+  {
+    "experiment": "E4",
+    "stage": "fine",
+    "path": "checkpoints/E4/refine/latest_net_G.pth",
+    "bytes": 12025023,
+    "sha256": "bad29c81612a388b52a00d165778b53c4a0879c5a893b38de3d46d576b099b4e"
+  },
+  {
+    "experiment": "E4",
+    "stage": "fine",
+    "path": "checkpoints/E4/refine/latest_net_D.pth",
+    "bytes": 11139845,
+    "sha256": "b355b7b025408d0ef129182c4eaee26e0d7c526d5e36413b3a38603b4e65a939"
+  }
+]

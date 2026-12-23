@@ -1,0 +1,14 @@
+datasets/
+checkpoints_train/
+checkpoints_train_fine/
+demo_outputs/
+demo_names.npy
+*.zip
+*.gdown.part
+.env
+.tools/
+
+../.venv/
+venv/
+__pycache__/
+*.pyc
