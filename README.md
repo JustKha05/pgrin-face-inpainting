@@ -61,6 +61,36 @@ E1 và E2 có cùng ngân sách huấn luyện coarse; E3 và E4 có thêm cùng
 
 ## 5. Kết quả định lượng
 
+### Ý nghĩa các chỉ số đánh giá
+
+| Chỉ số | Phạm vi | Ý nghĩa và cách đọc |
+|---|---|---|
+| **PSNR** (Peak Signal-to-Noise Ratio) ↑ | Toàn ảnh | Độ chính xác theo pixel, tính từ sai số bình phương trung bình (MSE). Đơn vị dB, càng cao thì ảnh phục hồi càng gần ảnh gốc về giá trị pixel. |
+| **Hole PSNR** ↑ | Vùng bị che | PSNR chỉ tính trên các pixel thuộc mask. Giúp đo trực tiếp chất lượng phục hồi phần khuôn mặt bị mất. |
+| **Hole MAE** (Mean Absolute Error) ↓ | Vùng bị che | Sai số tuyệt đối trung bình giữa ảnh phục hồi và ảnh gốc tại vùng che, với pixel chuẩn hóa về [0,1]. Càng thấp càng chính xác. |
+| **SSIM** (Structural Similarity Index) ↑ | Toàn ảnh | Đo mức tương đồng về cấu trúc, độ sáng và độ tương phản. Giá trị gần 1 thể hiện mức tương đồng cao. |
+| **LPIPS** (Learned Perceptual Image Patch Similarity) ↓ | Toàn ảnh | Khoảng cách cảm nhận giữa ảnh phục hồi và ảnh gốc trong không gian đặc trưng của mạng đã học. Sử dụng backbone AlexNet, giá trị thấp hơn thể hiện ảnh gần ground truth hơn về cảm nhận thị giác. |
+| **Pairwise LPIPS** | Các mẫu sinh từ cùng đầu vào | Trung bình LPIPS giữa các cặp kết quả sinh từ những latent khác nhau. Giá trị cao hơn thể hiện sự khác biệt giữa các mẫu lớn hơn; cần đọc cùng metrics chất lượng để đánh giá khả năng sinh đa nghiệm. |
+| **Best-of-5 Hole PSNR** ↑ | Vùng bị che | Chọn Hole PSNR cao nhất trong 5 kết quả của mỗi ảnh rồi lấy trung bình trên toàn bộ ảnh đánh giá. Thể hiện khả năng đạt một nghiệm gần ground truth khi sinh nhiều lần. |
+| **Mask coverage** | Vùng bị che | Tỷ lệ pixel bị che trên toàn ảnh, lưu trong cột `coverage` của `metrics.csv`. Dùng để phân tích hiệu quả theo mức độ che. |
+
+PSNR và Hole PSNR báo cáo trung bình theo từng ảnh và từng mẫu sinh, với `MAX=1` sau khi chuẩn hóa pixel. Hole MAE sử dụng số pixel vùng che làm mẫu số. Vì mô hình ghép lại vùng quan sát từ ảnh gốc, metrics toàn ảnh có thể đánh giá cao chất lượng tổng thể dù vùng cần phục hồi còn sai lệch. Hole PSNR và Hole MAE cung cấp đánh giá trực tiếp hơn về vùng cần phục hồi. Với 5 mẫu/ảnh, Pairwise LPIPS được tính từ 10 cặp mẫu khác nhau.
+
+Tham khảo phương pháp [SSIM – Wang et al., 2004](https://ece.uwaterloo.ca/~z70wang/publications/ssim.pdf) và [LPIPS – Zhang et al., CVPR 2018](https://arxiv.org/abs/1801.03924). Cách tính cụ thể của thực nghiệm E1–E4 nằm trong [`evaluate.py`](evaluate.py).
+
+### Đối chiếu với PGRINet gốc
+
+| Chỉ số | Bằng chứng từ mã nguồn công khai của PGRINet |
+|---|---|
+| PSNR | Có trong [`util/evaluation.py`](https://github.com/sys706/PGRINet/blob/main/util/evaluation.py), cùng L1/MAE toàn ảnh và Total Variation (TV). |
+| SSIM, LPIPS | Được triển khai bổ sung trong pipeline đánh giá của nhóm. Chưa xác minh chúng được báo cáo trong bài báo PGRINet gốc. |
+| Hole PSNR, Hole MAE, Pairwise LPIPS, Best-of-5 Hole PSNR | Được bổ sung trong pipeline đánh giá của nhóm để phân tích vùng che và sự đa dạng của mẫu sinh. |
+| FID, Inception Score (IS) | Repo gốc có các script tương ứng trong [`evaluations/`](https://github.com/sys706/PGRINet/tree/main/evaluations). FID đo khoảng cách phân phối đặc trưng ảnh thật và ảnh sinh (thấp hơn tốt hơn), IS đánh giá phân phối dự đoán của mô hình phân loại. Hai chỉ số này chưa được tính trong E1–E4. |
+
+Phần tóm tắt công khai của [bài báo PGRINet, Shi et al. (2026)](https://doi.org/10.1016/j.patcog.2026.113670) xác nhận mục tiêu đánh giá chất lượng phục hồi và tính đa dạng. Toàn văn và các bảng thực nghiệm chưa truy cập được để xác minh danh sách metrics chính xác của tác giả. Do đó, bảng trên phân biệt những chỉ số xác nhận từ code gốc và những chỉ số bổ sung đã kiểm chứng trong phiên bản của nhóm.
+
+### Kết quả thực nghiệm
+
 | Metric | E1 | E2 | E3 | E4 |
 |---|---:|---:|---:|---:|
 | PSNR ↑ (dB) | 26.0182 | **26.7110** | 25.5875 | 26.3896 |
