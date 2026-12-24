@@ -163,6 +163,16 @@ E2 tăng Hole PSNR trung bình 0.364 dB so với E1 và cải thiện chỉ số
 
 [CSV tổng hợp V2](results/V2/summary.csv) · [Audit dữ liệu](results/V2/audit/multimask_audit.json) · [Checkpoint V2 và SHA-256](checkpoints/V2/manifest.json) · [Notebook Kaggle V2](kaggle_run/dataset_v2/). Khôi phục E3 bằng Coarse E1 và Fine E3, khôi phục E4 bằng Coarse E2 và Fine E4 trong `checkpoints/V2/`.
 
+#### Minh họa định tính theo loại mask
+
+Hình dưới trình bày một ví dụ phục hồi trên validation cho mỗi loại mask, theo thứ tự ảnh gốc, ảnh bị che và ảnh phục hồi. Dùng checkpoint V2 E2 vì E2 đạt Hole PSNR trung bình cao nhất trong bốn thực nghiệm.
+
+![Bốn ví dụ phục hồi V2 E2 cho kính, mũ, khẩu trang và mask bất quy tắc](results/V2/qualitative/best_examples.png)
+
+Với mỗi loại mask, lấy ba ảnh khác nhau có Hole PSNR tốt nhất trong log Kaggle E2. Chạy lại mỗi ảnh với năm mẫu sinh trên CPU (seed 42), rồi chọn mẫu có Hole PSNR cao nhất trong 15 kết quả. Việc chọn mẫu dùng ảnh gốc để tính điểm, nên các ví dụ minh họa này chỉ phản ánh những ca được chọn trên validation. Điểm trên hình được tính từ ảnh sinh lại.
+
+[Điểm và ID ảnh đã chọn](results/V2/qualitative/selected_examples.csv) · [Mã tái tạo hình](render_v2_examples.py)
+
 ## 6. Checkpoint và demo
 
 Các final checkpoint được lưu theo thực nghiệm. Mỗi bộ gồm Encoder, Generator và Discriminator tại `latest_net_E.pth`, `latest_net_G.pth`, `latest_net_D.pth`. [Manifest SHA-256](checkpoints/manifest.json) ghi kích thước và hash để xác minh trọng số.
