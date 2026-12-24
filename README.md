@@ -173,6 +173,38 @@ Với mỗi loại mask, lấy ba ảnh khác nhau có Hole PSNR tốt nhất tr
 
 [Điểm và ID ảnh đã chọn](results/V2/qualitative/selected_examples.csv) · [Mã tái tạo hình](render_v2_examples.py)
 
+#### Dataset V2 với batch size 2
+
+Giữ nguyên các tập train, validation và test. Coarse chạy 10.000 bước, Fine chạy 5.000 bước, tương ứng 20.000 và 10.000 lượt cặp ảnh–mask. Mỗi lớp được đánh giá trên 100 ảnh validation với 5 mẫu sinh mỗi ảnh. Bảng dùng đầu ra Coarse cho E1 và E2, đầu ra Fine cho E3 và E4.
+
+| Thực nghiệm | PSNR ↑ (dB) | Hole PSNR ↑ (dB) | Hole MAE ↓ | SSIM ↑ | LPIPS ↓ | Pairwise LPIPS | Best-of-5 Hole PSNR ↑ (dB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [E1](results/V2/batch2/E1/) | 21.0537 | 16.5698 | 0.113076 | **0.801339** | 0.157208 | 0.011495 | 16.6153 |
+| [E2](results/V2/batch2/E2/) | **21.3551** | **16.8712** | **0.108376** | 0.801140 | **0.154891** | 0.013126 | **16.9151** |
+| [E3](results/V2/batch2/E3/) | 20.5755 | 16.0917 | 0.120350 | 0.792142 | 0.165091 | 0.011649 | 16.1413 |
+| [E4](results/V2/batch2/E4/) | 20.9815 | 16.4976 | 0.114472 | 0.795547 | 0.162237 | 0.012606 | 16.5443 |
+
+| Hole PSNR (dB) | Kính | Mũ | Khẩu trang | Bất quy tắc | Trung bình batch 1 | Trung bình batch 2 | Chênh lệch |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E1 | 18.726 | 15.076 | 14.281 | 18.196 | 16.009 | 16.570 | +0.561 |
+| E2 | 18.989 | 15.445 | 14.651 | 18.400 | 16.372 | 16.871 | +0.499 |
+| E3 | 17.990 | 14.949 | 13.939 | 17.489 | 15.591 | 16.092 | +0.501 |
+| E4 | 18.484 | 15.362 | 14.250 | 17.894 | 15.801 | 16.498 | +0.697 |
+
+E2 đạt Hole PSNR cao nhất ở cả bốn lớp. Riêng lớp kính, E2 tăng từ 17.903 lên 18.989 dB. Khi giữ số bước cố định, batch 2 xử lý gấp đôi số mẫu, nên mức tăng phản ánh cả hai thay đổi. So với Coarse trong cùng lần đánh giá, Fine làm giảm Hole PSNR trung bình 0.479 dB ở E3 và 0.373 dB ở E4.
+
+[CSV tổng hợp](results/V2/batch2/summary.csv) · [Checkpoint và SHA-256](checkpoints/V2/batch2/manifest.json) · [Notebook Kaggle](kaggle_run/dataset_v2/batch2/)
+
+#### Minh họa V2 E2 batch 2
+
+Mỗi hàng gồm ảnh gốc, ảnh bị che và kết quả phục hồi. Dùng cùng cách chọn mẫu như V2 batch 1 ở trên. Điểm trên hình là Hole PSNR của mẫu tốt nhất trong 15 kết quả sinh lại trên CPU cho mỗi loại mask.
+
+![V2 E2 batch 2 trên bốn loại mask](results/V2/batch2/qualitative/best_examples.png)
+
+[ID và điểm mẫu đã chọn](results/V2/batch2/qualitative/selected_examples.csv) · [Mã tái tạo với tùy chọn --batch2](render_v2_examples.py)
+
+Ảnh xem trước từ Kaggle cho từng thực nghiệm có tại [E1](results/V2/batch2/E1/preview.png), [E2](results/V2/batch2/E2/preview.png), [E3](results/V2/batch2/E3/preview.png) và [E4](results/V2/batch2/E4/preview.png).
+
 ## 6. Checkpoint và demo
 
 Các final checkpoint được lưu theo thực nghiệm. Mỗi bộ gồm Encoder, Generator và Discriminator tại `latest_net_E.pth`, `latest_net_G.pth`, `latest_net_D.pth`. [Manifest SHA-256](checkpoints/manifest.json) ghi kích thước và hash để xác minh trọng số.

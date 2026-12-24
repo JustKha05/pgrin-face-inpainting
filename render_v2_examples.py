@@ -38,13 +38,14 @@ def shortlist(rows, kind):
 
 
 @torch.inference_mode()
-def render(dataset, output, threads):
+def render(dataset, output, threads, batch2=False):
     torch.set_num_threads(threads)
     torch.manual_seed(42)
-    checkpoint = ROOT / 'checkpoints' / 'V2' / 'E2' / 'baseline'
+    variant = Path('batch2') if batch2 else Path('.')
+    checkpoint = ROOT / 'checkpoints/V2' / variant / 'E2/baseline'
     encoder = load_weights(Encoder(ngf=48, L=6), checkpoint / 'latest_net_E.pth')
     generator = load_weights(Generator(ngf=48), checkpoint / 'latest_net_G.pth')
-    with (ROOT / 'results/V2/E2/evaluation/metrics.csv').open(newline='', encoding='utf-8') as file:
+    with (ROOT / 'results/V2' / variant / 'E2/evaluation/metrics.csv').open(newline='', encoding='utf-8') as file:
         rows = list(csv.DictReader(file))
     validation = set(np.load(ROOT / 'results/V2/audit/val_names.npy', allow_pickle=False).tolist())
     selected = []
@@ -100,7 +101,9 @@ def render(dataset, output, threads):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dataset', type=Path, required=True)
-    parser.add_argument('--output', type=Path, default=ROOT / 'results/V2/qualitative')
+    parser.add_argument('--batch2', action='store_true')
+    parser.add_argument('--output', type=Path)
     parser.add_argument('--threads', type=int, default=4)
     args = parser.parse_args()
-    render(args.dataset, args.output, args.threads)
+    default_output = ROOT / 'results/V2' / ('batch2' if args.batch2 else '.') / 'qualitative'
+    render(args.dataset, args.output or default_output, args.threads, args.batch2)
