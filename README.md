@@ -138,6 +138,31 @@ Các giá trị Coarse và Fine dưới đây được đo theo cặp trong cùn
 |---|---|
 | ![E3 preview](results/E3/preview.png) | ![E4 preview](results/E4/preview.png) |
 
+### Dataset V2 — Bốn loại che khuất
+
+V2 giữ nguyên split ảnh gốc của V1 và áp dụng bốn loại mask cho mỗi ảnh gồm kính, mũ, khẩu trang và bất quy tắc. Tổng cộng có 148.532 cặp, chia thành 118.828 train, 14.852 validation và 14.852 test. Các giá trị dưới đây là trung bình có trọng số bằng nhau giữa bốn loại mask trên validation, với 100 ảnh mỗi loại và 5 mẫu sinh mỗi cặp.
+
+| Thực nghiệm | Cấu hình V2 | Coarse steps | Fine steps |
+|---|---|---:|---:|
+| [E1](results/V2/E1/) | Coarse baseline | 10.000 | 0 |
+| [E2](results/V2/E2/) | Coarse + Hole Loss | 10.000 | 0 |
+| [E3](results/V2/E3/) | Coarse E1 đóng băng + Fine | 10.000 | 5.000 |
+| [E4](results/V2/E4/) | Coarse E2 đóng băng + Fine có Hole Loss | 10.000 | 5.000 |
+
+| Metric | V2 E1 | V2 E2 | V2 E3 | V2 E4 |
+|---|---:|---:|---:|---:|
+| PSNR ↑ (dB) | 20.4926 | **20.8563** | 20.0744 | 20.2848 |
+| Hole PSNR ↑ (dB) | 16.0087 | **16.3724** | 15.5905 | 15.8009 |
+| Hole MAE ↓ | 0.121390 | **0.115965** | 0.129518 | 0.125631 |
+| SSIM ↑ | 0.787784 | **0.789659** | 0.783065 | 0.783336 |
+| LPIPS ↓ | **0.173557** | 0.175897 | 0.181720 | 0.185053 |
+| Pairwise LPIPS (đa dạng) | 0.020782 | 0.022535 | 0.017844 | 0.019732 |
+| Best-of-5 Hole PSNR ↑ (dB) | 16.0771 | **16.4400** | 15.6567 | 15.8671 |
+
+E2 tăng Hole PSNR trung bình 0.364 dB so với E1 và cải thiện chỉ số này ở cả bốn loại mask. E1 có LPIPS toàn ảnh thấp nhất. Trong đánh giá theo cặp, Fine sau 5.000 bước làm giảm Hole PSNR ở cả bốn loại mask, với mức giảm trung bình 0.419 dB ở E3 và 0.565 dB ở E4. Kết quả này áp dụng cho cấu hình Fine đã thử trên validation.
+
+[CSV tổng hợp V2](results/V2/summary.csv) · [Audit dữ liệu](results/V2/audit/multimask_audit.json) · [Checkpoint V2 và SHA-256](checkpoints/V2/manifest.json) · [Notebook Kaggle V2](kaggle_run/dataset_v2/). Khôi phục E3 bằng Coarse E1 và Fine E3, khôi phục E4 bằng Coarse E2 và Fine E4 trong `checkpoints/V2/`.
+
 ## 6. Checkpoint và demo
 
 Các final checkpoint được lưu theo thực nghiệm. Mỗi bộ gồm Encoder, Generator và Discriminator tại `latest_net_E.pth`, `latest_net_G.pth`, `latest_net_D.pth`. [Manifest SHA-256](checkpoints/manifest.json) ghi kích thước và hash để xác minh trọng số.

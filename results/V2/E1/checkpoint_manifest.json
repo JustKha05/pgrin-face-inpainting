@@ -1,0 +1,11 @@
+{
+  "dataset": "V2",
+  "experiment": "E1",
+  "steps": 10000,
+  "hole_weight": 0,
+  "weights": {
+    "E": "f2e5e820fec5c43ac732693143c14077b8361af0924183b4192a7e3501455627",
+    "G": "5206d29fd63f5b5568cbb8664ec3e9627fc89389eb75d900c5363f8c4d28783b",
+    "D": "7678b86729a60a36b11a288bc16eb38c23b408ad4dba331225b7647dcfa05bf9"
+  }
+}

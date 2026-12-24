@@ -1,0 +1,39 @@
+--------------Options--------------
+batchSize: 1
+checkpoints_dir: /kaggle/working/experiments/V2_E2_coarse_hole_10000steps/checkpoints
+checkpoints_dir_fine: ./checkpoints_train_fine
+display_id: 0
+display_port: 8097
+display_single_pane_ncols: 0
+display_winsize: 256
+fineSize: [256, 256]
+fine_mean: False
+gpu_ids: 0
+how_many: 50
+img_file: /kaggle/temp/pgrin-v2-data/images/images
+isTrain: False
+loadSize: [266, 266]
+mask_file: /kaggle/temp/pgrin-v2-data/mask_eyeglasses/mask_eyeglasses
+mask_type: [0]
+model: DFace
+model_fine: DFace_Fine
+nThreads: 0
+name: baseline
+name_fine: experiment_name_fine
+no_augment: False
+no_flip: False
+no_rotation: False
+no_shuffle: True
+nsampling: 1
+ntest: inf
+output_scale: 4
+phase: test
+prior_file: none
+resize_or_crop: resize
+results_dir: ./results/eyeglass
+save_number: 10
+seed: 42
+trainData: /kaggle/working/audit/val_multimask.csv
+which_iter: latest
+which_iter_fine: latest
+----------------End----------------
