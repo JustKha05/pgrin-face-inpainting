@@ -1,0 +1,5 @@
+mask_type,image,cpu_sample,hole_psnr_db,coverage,kaggle_shortlist_hole_psnr_db
+eyeglasses,071904.png,3,23.4394,0.151733,23.3652
+hats,071904.png,3,21.5051,0.406250,21.4585
+respirators,006588.png,0,21.9063,0.518326,21.8599
+irregular,lfw84.png,2,23.2070,0.359039,23.2268
