@@ -1,8 +1,8 @@
 # PGRIN Face Inpainting
 
-Đồ án phục hồi vùng khuôn mặt bị che khuất bằng PGRINet, kết hợp Transformer, mô hình sinh xác suất và GAN. Dự án thực hiện bốn thí nghiệm ablation để khảo sát ảnh hưởng của Hole Loss và giai đoạn Fine đối với chất lượng phục hồi và độ đa dạng của ảnh sinh.
+Đồ án phục hồi vùng khuôn mặt bị che khuất bằng PGRINet, kết hợp Transformer, mô hình sinh xác suất và GAN. Dự án đánh giá **4 cấu hình (E1–E4) trên 3 thiết lập, tổng cộng 12 lần chạy** để khảo sát ảnh hưởng của Hole Loss và giai đoạn Fine đối với chất lượng phục hồi và độ đa dạng của ảnh sinh.
 
-**Kết quả nổi bật:** Coarse + Hole Loss (E2) đạt PSNR 26.711 dB, Hole PSNR 19.380 dB và SSIM 0.9149 trên tập validation. Fine stage ở cấu hình 5.000 bước hiện chưa mang lại cải thiện so với coarse tương ứng.
+**Kết quả nổi bật.** E2 đạt Hole PSNR cao nhất trong cả ba thiết lập. Với lớp kính, V1 batch 1 đạt **19.380 dB**. Với bốn loại mask, V2 batch 2 đạt trung bình **16.871 dB**. [Xem bảng kết quả](#5-kết-quả-thực-nghiệm)
 
 ## 1. Mô hình
 
@@ -44,22 +44,90 @@ Sử dụng dữ liệu chính thức của [PGRINet](https://github.com/sys706/
 | Validation | 3.713 |
 | Test | 3.713 |
 
-35 nhóm ảnh trùng byte thuộc cùng một split, không có tên ảnh giao nhau giữa các tập. Identity leakage chưa được kiểm chứng do thiếu ánh xạ đầy đủ từ tên ảnh sang danh tính; kết quả dưới đây được đánh giá với giả định không có identity leakage. Dataset hiện có một loại mask. Danh sách split và báo cáo audit được cung cấp trong [`splits/`](splits/). Ảnh và mask gốc cần được tải theo điều kiện sử dụng của nguồn dữ liệu.
+35 nhóm ảnh trùng byte thuộc cùng một split, không có tên ảnh giao nhau giữa các tập. Identity leakage chưa được kiểm chứng do thiếu ánh xạ đầy đủ từ tên ảnh sang danh tính; kết quả dưới đây được đánh giá với giả định không có identity leakage. V1 chỉ dùng mask kính. Danh sách split và báo cáo audit được cung cấp trong [`splits/`](splits/). Ảnh và mask gốc cần được tải theo điều kiện sử dụng của nguồn dữ liệu.
 
-Các thí nghiệm chạy trên Kaggle GPU Tesla T4, batch size 1, seed 42, learning rate coarse `1e-4` và fine `5e-5`. Mỗi phiên đánh giá sử dụng cùng 100 ảnh validation với 5 lần lấy mẫu cho mỗi ảnh. Kết quả là metrics validation sơ bộ; tập test 3.713 ảnh được dành cho đánh giá cuối cùng.
+Các thí nghiệm chạy trên Kaggle GPU Tesla T4, seed 42, learning rate coarse `1e-4` và fine `5e-5`. Mỗi phiên đánh giá sử dụng cùng 100 ảnh validation với 5 lần lấy mẫu cho mỗi ảnh và mỗi loại mask. Kết quả được tính trên tập validation; tập test 3.713 ảnh được dành cho đánh giá cuối cùng.
 
-## 4. Bốn thực nghiệm
+## 4. Bốn cấu hình và ba thiết lập
+
+Mỗi cấu hình E1–E4 được chạy một lần trong từng thiết lập. **4 × 3 = 12 lần chạy.** E3 và E4 dùng lại checkpoint Coarse của E1 và E2 tương ứng trong cùng thiết lập.
+
+- **V1 · batch 1** dùng mask kính, 37.133 cặp ảnh–mask.
+- **V2 · batch 1** dùng kính, mũ, khẩu trang và mask bất quy tắc trên cùng ảnh gốc và cùng cách chia tập như V1. Tổng cộng 148.532 cặp, gồm 118.828 train, 14.852 validation và 14.852 test.
+- **V2 · batch 2** dùng cùng dữ liệu và số bước như V2 batch 1, với số lượt mẫu gấp đôi.
+
+[Kiểm tra dữ liệu V2](results/V2/audit/multimask_audit.json) · [Notebook V2 batch 1](kaggle_run/dataset_v2/) · [Notebook V2 batch 2](kaggle_run/dataset_v2/batch2/)
 
 | ID | Cấu hình | Coarse steps | Fine steps | Hole Loss | Nội dung thay đổi |
 |---|---|---:|---:|---:|---|
-| [E1](results/E1/) | Coarse baseline | 10.000 | 0 | 0 | Thiết lập baseline trên pipeline đã sửa lỗi. |
-| [E2](results/E2/) | Coarse + Hole Loss | 10.000 | 0 | 1 | So với E1, thêm L1 chuẩn hóa riêng vùng che để tăng trọng số phục hồi. |
-| [E3](results/E3/) | E1 + Fine | 10.000 | 5.000 | 0 | Đóng băng E1, bổ sung Fine tất định có điều kiện theo coarse. So sánh Fine với chính coarse E1. |
-| [E4](results/E4/) | E2 + Fine + Hole Loss | 10.000 | 5.000 | 1 | So với E3, sử dụng coarse E2 và Hole Loss trong Fine. So sánh Fine với chính coarse E2. |
+| E1 | Coarse baseline | 10.000 | 0 | 0 | Thiết lập baseline trên pipeline đã sửa lỗi. |
+| E2 | Coarse + Hole Loss | 10.000 | 0 | 1 | So với E1, thêm L1 chuẩn hóa riêng vùng che để tăng trọng số phục hồi. |
+| E3 | E1 + Fine | 10.000 | 5.000 | 0 | Đóng băng E1, bổ sung Fine tất định có điều kiện theo coarse. So sánh Fine với chính coarse E1. |
+| E4 | E2 + Fine + Hole Loss | 10.000 | 5.000 | 1 | So với E3, sử dụng coarse E2 và Hole Loss trong Fine. So sánh Fine với chính coarse E2. |
 
 E1 và E2 có cùng ngân sách huấn luyện coarse; E3 và E4 có thêm cùng 5.000 bước Fine. Khi đối chiếu mô hình coarse và fine, cần tính đến phần ngân sách huấn luyện bổ sung này.
 
-## 5. Kết quả định lượng
+## 5. Kết quả thực nghiệm
+
+### Tổng hợp 12 lần chạy trên validation
+
+Mỗi dòng là một lần chạy. E1 và E2 báo cáo đầu ra Coarse, E3 và E4 báo cáo đầu ra Fine. **In đậm** đánh dấu điểm tốt nhất cho từng chỉ số chất lượng trong cùng thiết lập. V2 lấy trung bình đều bốn loại mask. Để so sánh trực tiếp với V1, xem cột kính ở bảng tiếp theo.
+
+| Dữ liệu · batch | ID | PSNR ↑ | Hole PSNR ↑ | Hole MAE ↓ | SSIM ↑ | LPIPS ↓ | Pairwise LPIPS | Best-of-5 Hole PSNR ↑ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| V1 · 1 | [E1](results/E1/) | 26.018 | 18.687 | 0.08457 | 0.90995 | 0.06230 | 0.00300 | 18.740 |
+| V1 · 1 | [E2](results/E2/) | **26.711** | **19.380** | **0.07779** | **0.91492** | **0.06073** | 0.00202 | **19.422** |
+| V1 · 1 | [E3](results/E3/) | 25.587 | 18.256 | 0.09435 | 0.90587 | 0.07475 | 0.00249 | 18.300 |
+| V1 · 1 | [E4](results/E4/) | 26.390 | 19.059 | 0.08564 | 0.91097 | 0.07367 | 0.00168 | 19.101 |
+| V2 · 1 | [E1](results/V2/E1/) | 20.493 | 16.009 | 0.12139 | 0.78778 | **0.17356** | 0.02078 | 16.077 |
+| V2 · 1 | [E2](results/V2/E2/) | **20.856** | **16.372** | **0.11596** | **0.78966** | 0.17590 | 0.02254 | **16.440** |
+| V2 · 1 | [E3](results/V2/E3/) | 20.074 | 15.591 | 0.12952 | 0.78306 | 0.18172 | 0.01784 | 15.657 |
+| V2 · 1 | [E4](results/V2/E4/) | 20.285 | 15.801 | 0.12563 | 0.78334 | 0.18505 | 0.01973 | 15.867 |
+| V2 · 2 | [E1](results/V2/batch2/E1/) | 21.054 | 16.570 | 0.11308 | **0.80134** | 0.15721 | 0.01150 | 16.615 |
+| V2 · 2 | [E2](results/V2/batch2/E2/) | **21.355** | **16.871** | **0.10838** | 0.80114 | **0.15489** | 0.01313 | **16.915** |
+| V2 · 2 | [E3](results/V2/batch2/E3/) | 20.576 | 16.092 | 0.12035 | 0.79214 | 0.16509 | 0.01165 | 16.141 |
+| V2 · 2 | [E4](results/V2/batch2/E4/) | 20.982 | 16.498 | 0.11447 | 0.79555 | 0.16224 | 0.01261 | 16.544 |
+
+PSNR và Hole PSNR tính bằng dB. Pairwise LPIPS đo độ đa dạng giữa các mẫu sinh. Best-of-5 lấy điểm cao nhất trong 5 mẫu của mỗi ảnh rồi tính trung bình.
+
+[CSV V1 batch 1](results/summary.csv) · [CSV V2 batch 1](results/V2/summary.csv) · [CSV V2 batch 2](results/V2/batch2/summary.csv)
+
+### Hole PSNR theo loại mask trên V2 (dB)
+
+| Dữ liệu · batch | ID | Kính | Mũ | Khẩu trang | Bất quy tắc |
+|---|---|---:|---:|---:|---:|
+| V2 · 1 | E1 | 17.253 | 15.088 | 14.271 | 17.423 |
+| V2 · 1 | E2 | **17.903** | **15.119** | **14.513** | **17.954** |
+| V2 · 1 | E3 | 16.728 | 14.754 | 14.034 | 16.847 |
+| V2 · 1 | E4 | 17.078 | 14.897 | 14.221 | 17.007 |
+| V2 · 2 | E1 | 18.726 | 15.076 | 14.281 | 18.196 |
+| V2 · 2 | E2 | **18.989** | **15.445** | **14.651** | **18.400** |
+| V2 · 2 | E3 | 17.990 | 14.949 | 13.939 | 17.489 |
+| V2 · 2 | E4 | 18.484 | 15.362 | 14.250 | 17.894 |
+
+### Nhận xét
+
+- **Hole Loss.** E2 tăng Hole PSNR so với E1 lần lượt 0.693, 0.364 và 0.301 dB trên V1 batch 1, V2 batch 1 và V2 batch 2. Ở V2 batch 1, E1 có LPIPS toàn ảnh thấp nhất.
+- **Batch size.** Trên V2, tăng batch từ 1 lên 2 giúp E2 tăng 0.499 dB trung bình và 1.086 dB ở lớp kính. Số lượt ảnh–mask cũng tăng gấp đôi. Pairwise LPIPS của E2 giảm từ 0.02254 xuống 0.01313, cho thấy các mẫu sinh ít đa dạng hơn.
+- **Fine.** Khi so sánh theo cặp với Coarse trong cùng lần đánh giá, Fine làm giảm Hole PSNR ở cả ba thiết lập. Mức giảm của E3 lần lượt là 0.430, 0.419 và 0.479 dB, của E4 là 0.323, 0.565 và 0.373 dB. [Chi tiết V1 E3](results/E3/comparison_coarse_fine.csv) · [V1 E4](results/E4/comparison_coarse_fine.csv) · [V2 batch 1](results/V2/) · [V2 batch 2](results/V2/batch2/)
+
+### Minh họa định tính
+
+Ảnh xem trước trên Kaggle theo cấu hình và thiết lập
+
+| Thiết lập | E1 | E2 | E3 | E4 |
+|---|---|---|---|---|
+| V1 · 1 | [Xem ảnh](results/E1/preview.png) | [Xem ảnh](results/E2/preview.png) | [Xem ảnh](results/E3/preview.png) | [Xem ảnh](results/E4/preview.png) |
+| V2 · 1 | [Xem ảnh](results/V2/E1/preview.png) | [Xem ảnh](results/V2/E2/preview.png) | [Xem ảnh](results/V2/E3/preview.png) | [Xem ảnh](results/V2/E4/preview.png) |
+| V2 · 2 | [Xem ảnh](results/V2/batch2/E1/preview.png) | [Xem ảnh](results/V2/batch2/E2/preview.png) | [Xem ảnh](results/V2/batch2/E3/preview.png) | [Xem ảnh](results/V2/batch2/E4/preview.png) |
+
+**E2 trên V2.** Mỗi hàng gồm ảnh gốc, ảnh bị che và ảnh phục hồi. Với mỗi loại mask, chọn ba ảnh validation khác nhau có Hole PSNR cao nhất trong log Kaggle, sinh lại 5 mẫu mỗi ảnh trên CPU với seed 42 và chọn mẫu có điểm cao nhất trong 15 kết quả. Điểm trên hình được tính bằng ảnh gốc và ảnh sinh lại. Bảng tổng hợp phía trên dùng toàn bộ mẫu đánh giá.
+
+| V2 · batch 1 | V2 · batch 2 |
+|---|---|
+| ![E2 batch 1](results/V2/qualitative/best_examples.png) | ![E2 batch 2](results/V2/batch2/qualitative/best_examples.png) |
+
+[ID và điểm batch 1](results/V2/qualitative/selected_examples.csv) · [ID và điểm batch 2](results/V2/batch2/qualitative/selected_examples.csv) · [Mã tái tạo hình](render_v2_examples.py)
 
 ### Ý nghĩa các chỉ số đánh giá
 
@@ -89,127 +157,13 @@ Tham khảo phương pháp [SSIM – Wang et al., 2004](https://ece.uwaterloo.ca
 
 Phần tóm tắt công khai của [bài báo PGRINet, Shi et al. (2026)](https://doi.org/10.1016/j.patcog.2026.113670) xác nhận mục tiêu đánh giá chất lượng phục hồi và tính đa dạng. Toàn văn và các bảng thực nghiệm chưa truy cập được để xác minh danh sách metrics chính xác của tác giả. Do đó, bảng trên phân biệt những chỉ số xác nhận từ code gốc và những chỉ số bổ sung đã kiểm chứng trong phiên bản của nhóm.
 
-### Kết quả thực nghiệm
-
-| Metric | E1 | E2 | E3 | E4 |
-|---|---:|---:|---:|---:|
-| PSNR ↑ (dB) | 26.0182 | **26.7110** | 25.5875 | 26.3896 |
-| Hole PSNR ↑ (dB) | 18.6872 | **19.3800** | 18.2564 | 19.0586 |
-| Hole MAE ↓ | 0.084573 | **0.077788** | 0.094351 | 0.085643 |
-| SSIM ↑ | 0.909947 | **0.914916** | 0.905868 | 0.910969 |
-| LPIPS ↓ | 0.062303 | **0.060732** | 0.074746 | 0.073667 |
-| Pairwise LPIPS (đa dạng) | 0.002998 | 0.002023 | 0.002491 | 0.001679 |
-| Best-of-5 Hole PSNR ↑ (dB) | 18.7403 | **19.4219** | 18.2996 | 19.1013 |
-
-- **E1 → E2:** Hole PSNR tăng 0.693 dB, Hole MAE giảm khoảng 8.0% và LPIPS giảm khoảng 2.5%. Hole Loss cải thiện năm metrics chất lượng đã đo; Pairwise LPIPS giảm khoảng 32.5%.
-- **E1 → E3:** Fine giảm Hole PSNR khoảng 0.430 dB theo đánh giá coarse–fine cùng một lần lấy mẫu. Fine chưa đem lại cải thiện ở 5.000 bước.
-- **E3 → E4:** Hole PSNR tăng 0.802 dB và Hole MAE giảm khoảng 9.2%. E4 cải thiện năm metrics chất lượng so với E3, nhưng Hole PSNR giảm 0.323 dB khi so sánh Fine với coarse E2 tương ứng.
-- **Kết luận:** E2 đạt chất lượng phục hồi tốt nhất trong bốn cấu hình đã thử. Các giá trị Pairwise LPIPS thấp cho thấy đa dạng sinh còn hạn chế; chưa đủ bằng chứng để kết luận posterior collapse. Fine hiện tại có thể làm mất chi tiết tốt từ coarse. Cần đánh giá thêm trên test và nghiên cứu residual refinement.
-
-[Bảng CSV tổng hợp](results/summary.csv) được tính trực tiếp từ dữ liệu đánh giá đã xuất. Mỗi folder E1–E4 gồm `metrics.csv` (500 mẫu của mỗi stage), `diversity.csv`, cấu hình, loss log, log Kaggle và ảnh minh họa. E3/E4 có thêm so sánh theo cặp coarse–fine. FID chưa được tính trong bốn thí nghiệm này.
-
-### Kết quả Fine stage của E3 và E4
-
-Các giá trị Coarse và Fine dưới đây được đo theo cặp trong cùng lần đánh giá, trên 100 ảnh validation với 5 mẫu sinh mỗi ảnh. Mỗi Fine model được huấn luyện 5.000 bước trên checkpoint coarse đã đóng băng.
-
-| Metric | E3 Coarse | E3 Fine | E3 Δ Fine − Coarse | E4 Coarse | E4 Fine | E4 Δ Fine − Coarse |
-|---|---:|---:|---:|---:|---:|---:|
-| PSNR ↑ (dB) | 26.017704 | 25.587480 | -0.430224 | 26.712285 | 26.389649 | -0.322636 |
-| Hole PSNR ↑ (dB) | 18.686659 | 18.256435 | -0.430224 | 19.381240 | 19.058604 | -0.322636 |
-| Hole MAE ↓ | 0.084569 | 0.094351 | +0.009783 | 0.077785 | 0.085643 | +0.007857 |
-| SSIM ↑ | 0.909977 | 0.905868 | -0.004110 | 0.914950 | 0.910969 | -0.003981 |
-| LPIPS ↓ | 0.062326 | 0.074746 | +0.012419 | 0.060742 | 0.073667 | +0.012925 |
-| Pairwise LPIPS (đa dạng) | 0.003022 | 0.002491 | -0.000531 | 0.002047 | 0.001679 | -0.000368 |
-| Best-of-5 Hole PSNR ↑ (dB) | 18.735696 | 18.299628 | -0.436068 | 19.429823 | 19.101319 | -0.328504 |
-
-**E3:** Fine làm Hole MAE tăng khoảng 11.6% và LPIPS tăng khoảng 19.9% so với coarse E1 tương ứng. Thực nghiệm này cho thấy Fine khởi tạo mới chưa cải thiện chất lượng ở 5.000 bước. [CSV so sánh coarse–fine E3](results/E3/comparison_coarse_fine.csv) · [Metrics từng mẫu](results/E3/evaluation/metrics.csv) · [Diversity](results/E3/evaluation/diversity.csv).
-
-**E4:** Hole Loss giúp E4 có Hole PSNR cao hơn E3 khoảng 0.802 dB và Hole MAE thấp hơn khoảng 9.2%. Tuy nhiên, khi so sánh Fine với coarse E2 trong cùng thực nghiệm, Hole MAE tăng khoảng 10.1% và LPIPS tăng khoảng 21.3%. E4 vẫn chưa vượt qua chất lượng coarse E2. [CSV so sánh coarse–fine E4](results/E4/comparison_coarse_fine.csv) · [Metrics từng mẫu](results/E4/evaluation/metrics.csv) · [Diversity](results/E4/evaluation/diversity.csv).
-
-[Bảng so sánh E1–E4 xuất từ notebook E4](results/E4/comparison_e1_e2_e3_e4.csv).
-
-### Minh họa định tính
-
-| E1 — Coarse baseline | E2 — Coarse + Hole Loss |
-|---|---|
-| ![E1 preview](results/E1/preview.png) | ![E2 preview](results/E2/preview.png) |
-
-| E3 — E1 + Fine | E4 — E2 + Fine + Hole Loss |
-|---|---|
-| ![E3 preview](results/E3/preview.png) | ![E4 preview](results/E4/preview.png) |
-
-### Dataset V2 — Bốn loại che khuất
-
-V2 giữ nguyên split ảnh gốc của V1 và áp dụng bốn loại mask cho mỗi ảnh gồm kính, mũ, khẩu trang và bất quy tắc. Tổng cộng có 148.532 cặp, chia thành 118.828 train, 14.852 validation và 14.852 test. Các giá trị dưới đây là trung bình có trọng số bằng nhau giữa bốn loại mask trên validation, với 100 ảnh mỗi loại và 5 mẫu sinh mỗi cặp.
-
-| Thực nghiệm | Cấu hình V2 | Coarse steps | Fine steps |
-|---|---|---:|---:|
-| [E1](results/V2/E1/) | Coarse baseline | 10.000 | 0 |
-| [E2](results/V2/E2/) | Coarse + Hole Loss | 10.000 | 0 |
-| [E3](results/V2/E3/) | Coarse E1 đóng băng + Fine | 10.000 | 5.000 |
-| [E4](results/V2/E4/) | Coarse E2 đóng băng + Fine có Hole Loss | 10.000 | 5.000 |
-
-| Metric | V2 E1 | V2 E2 | V2 E3 | V2 E4 |
-|---|---:|---:|---:|---:|
-| PSNR ↑ (dB) | 20.4926 | **20.8563** | 20.0744 | 20.2848 |
-| Hole PSNR ↑ (dB) | 16.0087 | **16.3724** | 15.5905 | 15.8009 |
-| Hole MAE ↓ | 0.121390 | **0.115965** | 0.129518 | 0.125631 |
-| SSIM ↑ | 0.787784 | **0.789659** | 0.783065 | 0.783336 |
-| LPIPS ↓ | **0.173557** | 0.175897 | 0.181720 | 0.185053 |
-| Pairwise LPIPS (đa dạng) | 0.020782 | 0.022535 | 0.017844 | 0.019732 |
-| Best-of-5 Hole PSNR ↑ (dB) | 16.0771 | **16.4400** | 15.6567 | 15.8671 |
-
-E2 tăng Hole PSNR trung bình 0.364 dB so với E1 và cải thiện chỉ số này ở cả bốn loại mask. E1 có LPIPS toàn ảnh thấp nhất. Trong đánh giá theo cặp, Fine sau 5.000 bước làm giảm Hole PSNR ở cả bốn loại mask, với mức giảm trung bình 0.419 dB ở E3 và 0.565 dB ở E4. Kết quả này áp dụng cho cấu hình Fine đã thử trên validation.
-
-[CSV tổng hợp V2](results/V2/summary.csv) · [Audit dữ liệu](results/V2/audit/multimask_audit.json) · [Checkpoint V2 và SHA-256](checkpoints/V2/manifest.json) · [Notebook Kaggle V2](kaggle_run/dataset_v2/). Khôi phục E3 bằng Coarse E1 và Fine E3, khôi phục E4 bằng Coarse E2 và Fine E4 trong `checkpoints/V2/`.
-
-#### Minh họa định tính theo loại mask
-
-Hình dưới trình bày một ví dụ phục hồi trên validation cho mỗi loại mask, theo thứ tự ảnh gốc, ảnh bị che và ảnh phục hồi. Dùng checkpoint V2 E2 vì E2 đạt Hole PSNR trung bình cao nhất trong bốn thực nghiệm.
-
-![Bốn ví dụ phục hồi V2 E2 cho kính, mũ, khẩu trang và mask bất quy tắc](results/V2/qualitative/best_examples.png)
-
-Với mỗi loại mask, lấy ba ảnh khác nhau có Hole PSNR tốt nhất trong log Kaggle E2. Chạy lại mỗi ảnh với năm mẫu sinh trên CPU (seed 42), rồi chọn mẫu có Hole PSNR cao nhất trong 15 kết quả. Việc chọn mẫu dùng ảnh gốc để tính điểm, nên các ví dụ minh họa này chỉ phản ánh những ca được chọn trên validation. Điểm trên hình được tính từ ảnh sinh lại.
-
-[Điểm và ID ảnh đã chọn](results/V2/qualitative/selected_examples.csv) · [Mã tái tạo hình](render_v2_examples.py)
-
-#### Dataset V2 với batch size 2
-
-Giữ nguyên các tập train, validation và test. Coarse chạy 10.000 bước, Fine chạy 5.000 bước, tương ứng 20.000 và 10.000 lượt cặp ảnh–mask. Mỗi lớp được đánh giá trên 100 ảnh validation với 5 mẫu sinh mỗi ảnh. Bảng dùng đầu ra Coarse cho E1 và E2, đầu ra Fine cho E3 và E4.
-
-| Thực nghiệm | PSNR ↑ (dB) | Hole PSNR ↑ (dB) | Hole MAE ↓ | SSIM ↑ | LPIPS ↓ | Pairwise LPIPS | Best-of-5 Hole PSNR ↑ (dB) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| [E1](results/V2/batch2/E1/) | 21.0537 | 16.5698 | 0.113076 | **0.801339** | 0.157208 | 0.011495 | 16.6153 |
-| [E2](results/V2/batch2/E2/) | **21.3551** | **16.8712** | **0.108376** | 0.801140 | **0.154891** | 0.013126 | **16.9151** |
-| [E3](results/V2/batch2/E3/) | 20.5755 | 16.0917 | 0.120350 | 0.792142 | 0.165091 | 0.011649 | 16.1413 |
-| [E4](results/V2/batch2/E4/) | 20.9815 | 16.4976 | 0.114472 | 0.795547 | 0.162237 | 0.012606 | 16.5443 |
-
-| Hole PSNR (dB) | Kính | Mũ | Khẩu trang | Bất quy tắc | Trung bình batch 1 | Trung bình batch 2 | Chênh lệch |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| E1 | 18.726 | 15.076 | 14.281 | 18.196 | 16.009 | 16.570 | +0.561 |
-| E2 | 18.989 | 15.445 | 14.651 | 18.400 | 16.372 | 16.871 | +0.499 |
-| E3 | 17.990 | 14.949 | 13.939 | 17.489 | 15.591 | 16.092 | +0.501 |
-| E4 | 18.484 | 15.362 | 14.250 | 17.894 | 15.801 | 16.498 | +0.697 |
-
-E2 đạt Hole PSNR cao nhất ở cả bốn lớp. Riêng lớp kính, E2 tăng từ 17.903 lên 18.989 dB. Khi giữ số bước cố định, batch 2 xử lý gấp đôi số mẫu, nên mức tăng phản ánh cả hai thay đổi. So với Coarse trong cùng lần đánh giá, Fine làm giảm Hole PSNR trung bình 0.479 dB ở E3 và 0.373 dB ở E4.
-
-[CSV tổng hợp](results/V2/batch2/summary.csv) · [Checkpoint và SHA-256](checkpoints/V2/batch2/manifest.json) · [Notebook Kaggle](kaggle_run/dataset_v2/batch2/)
-
-#### Minh họa V2 E2 batch 2
-
-Mỗi hàng gồm ảnh gốc, ảnh bị che và kết quả phục hồi. Dùng cùng cách chọn mẫu như V2 batch 1 ở trên. Điểm trên hình là Hole PSNR của mẫu tốt nhất trong 15 kết quả sinh lại trên CPU cho mỗi loại mask.
-
-![V2 E2 batch 2 trên bốn loại mask](results/V2/batch2/qualitative/best_examples.png)
-
-[ID và điểm mẫu đã chọn](results/V2/batch2/qualitative/selected_examples.csv) · [Mã tái tạo với tùy chọn --batch2](render_v2_examples.py)
-
-Ảnh xem trước từ Kaggle cho từng thực nghiệm có tại [E1](results/V2/batch2/E1/preview.png), [E2](results/V2/batch2/E2/preview.png), [E3](results/V2/batch2/E3/preview.png) và [E4](results/V2/batch2/E4/preview.png).
-
 ## 6. Checkpoint và demo
 
-Các final checkpoint được lưu theo thực nghiệm. Mỗi bộ gồm Encoder, Generator và Discriminator tại `latest_net_E.pth`, `latest_net_G.pth`, `latest_net_D.pth`. [Manifest SHA-256](checkpoints/manifest.json) ghi kích thước và hash để xác minh trọng số.
+Các checkpoint cuối được lưu theo thực nghiệm. Mỗi bộ gồm Encoder, Generator và Discriminator tại `latest_net_E.pth`, `latest_net_G.pth`, `latest_net_D.pth`. [Manifest SHA-256](checkpoints/manifest.json) ghi kích thước và hash để xác minh trọng số.
 
-| Thực nghiệm | Coarse checkpoint | Fine checkpoint |
+Bảng dưới dùng đường dẫn V1. Với V2, thay `checkpoints/` bằng `checkpoints/V2/` cho batch 1 hoặc `checkpoints/V2/batch2/` cho batch 2. [SHA-256 V2 batch 1](checkpoints/V2/manifest.json) · [SHA-256 V2 batch 2](checkpoints/V2/batch2/manifest.json)
+
+| Cấu hình | Coarse checkpoint | Fine checkpoint |
 |---|---|---|
 | E1 | `checkpoints/E1/baseline/` | — |
 | E2 | `checkpoints/E2/baseline/` | — |
