@@ -1,4 +1,4 @@
-"""Render selected V2 E2 validation examples from the published checkpoint."""
+"""Render selected V2 E2 validation or test examples from the published checkpoint."""
 
 import argparse
 import csv
@@ -38,21 +38,23 @@ def shortlist(rows, kind):
 
 
 @torch.inference_mode()
-def render(dataset, output, threads, batch2=False):
+def render(dataset, output, threads, batch2=False, test=False):
     torch.set_num_threads(threads)
     torch.manual_seed(42)
     variant = Path('batch2') if batch2 else Path('.')
+    split = 'test' if test else 'val'
+    results = ROOT / 'results/V2' / variant / ('test' if test else '.')
     checkpoint = ROOT / 'checkpoints/V2' / variant / 'E2/baseline'
     encoder = load_weights(Encoder(ngf=48, L=6), checkpoint / 'latest_net_E.pth')
     generator = load_weights(Generator(ngf=48), checkpoint / 'latest_net_G.pth')
-    with (ROOT / 'results/V2' / variant / 'E2/evaluation/metrics.csv').open(newline='', encoding='utf-8') as file:
+    with (results / 'E2/evaluation/metrics.csv').open(newline='', encoding='utf-8') as file:
         rows = list(csv.DictReader(file))
-    validation = set(np.load(ROOT / 'results/V2/audit/val_names.npy', allow_pickle=False).tolist())
+    split_ids = set(np.load(ROOT / f'results/V2/audit/{split}_names.npy', allow_pickle=False).tolist())
     selected = []
     for kind in LABELS:
         best_score = -math.inf
         for name, logged in shortlist(rows, kind):
-            assert name in validation
+            assert name in split_ids
             with Image.open(dataset / 'images' / name) as source:
                 reference = source.convert('RGB').resize((256, 256), Image.Resampling.BILINEAR)
             with Image.open(dataset / f'mask_{kind}' / name) as source:
@@ -82,7 +84,7 @@ def render(dataset, output, threads, batch2=False):
     draw = ImageDraw.Draw(canvas)
     title_font = ImageFont.load_default(size=24)
     label_font = ImageFont.load_default(size=16)
-    draw.text((22, 12), 'V2 E2 | Selected validation restorations', font=title_font, fill='#132436')
+    draw.text((22, 12), 'V2 E2 | Selected test restorations' if test else 'V2 E2 | Selected validation restorations', font=title_font, fill='#132436')
     for x, label in zip((22, 297, 572), ('Reference', 'Masked input', 'Restored')):
         draw.text((x, 51), label, font=label_font, fill='#132436')
     for index, (row, images) in enumerate(selected):
@@ -102,8 +104,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dataset', type=Path, required=True)
     parser.add_argument('--batch2', action='store_true')
+    parser.add_argument('--test', action='store_true')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--threads', type=int, default=4)
     args = parser.parse_args()
-    default_output = ROOT / 'results/V2' / ('batch2' if args.batch2 else '.') / 'qualitative'
-    render(args.dataset, args.output or default_output, args.threads, args.batch2)
+    default_output = ROOT / 'results/V2' / ('batch2' if args.batch2 else '.') / ('test' if args.test else '.') / 'qualitative'
+    render(args.dataset, args.output or default_output, args.threads, args.batch2, args.test)
