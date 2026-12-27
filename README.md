@@ -1,8 +1,8 @@
 # PGRIN Face Inpainting
 
-Đồ án phục hồi vùng khuôn mặt bị che khuất bằng PGRINet, kết hợp Transformer, mô hình sinh xác suất và GAN. Dự án đánh giá **4 cấu hình (E1–E4) trên 3 thiết lập, tổng cộng 12 lần chạy** để khảo sát ảnh hưởng của Hole Loss và giai đoạn Fine đối với chất lượng phục hồi và độ đa dạng của ảnh sinh.
+Đồ án phục hồi vùng khuôn mặt bị che khuất bằng PGRINet, kết hợp Transformer, mô hình sinh xác suất và GAN. Dự án đánh giá **4 cấu hình (E1–E4) với 2 batch size, tổng cộng 8 lần huấn luyện** để khảo sát ảnh hưởng của Hole Loss và giai đoạn Fine đối với chất lượng phục hồi và độ đa dạng của ảnh sinh.
 
-**Kết quả trên test V2 batch 2.** E2 đạt Hole PSNR trung bình cao nhất (**16.631 dB**) và Hole MAE thấp nhất (**0.11106**) trong bốn cấu hình. [Xem bảng kết quả](#5-kết-quả-thực-nghiệm)
+**Kết quả trên test batch 2.** E2 đạt Hole PSNR trung bình cao nhất (**16.631 dB**) và Hole MAE thấp nhất (**0.11106**) trong bốn cấu hình. [Xem bảng kết quả](#5-kết-quả-thực-nghiệm)
 
 ## 1. Mô hình
 
@@ -36,27 +36,21 @@ Trong E2 và E4, trọng số `lambda_hole=1`. Loss này được kết hợp v�
 
 ## 3. Dữ liệu và thiết lập
 
-Sử dụng dữ liệu chính thức của [PGRINet](https://github.com/sys706/PGRINet), gồm ảnh gốc và mask kính. Toàn bộ 37.133 cặp đã được giải mã và kiểm tra hợp lệ. Kích thước ban đầu là 300 × 300, huấn luyện ở 256 × 256.
+Bộ dữ liệu gồm **37.133 ảnh gốc** và **148.532 cặp ảnh–mask**. Mỗi ảnh có bốn loại che khuất. Ảnh và mask kính, mũ, khẩu trang lấy từ [PGRINet](https://github.com/sys706/PGRINet#datasets). Notebook tạo mask bất quy tắc theo tên ảnh và seed 42 để tái lập cùng một vùng che.
 
-| Tập dữ liệu | Số ảnh |
-|---|---:|
-| Train | 29.707 |
-| Validation | 3.713 |
-| Test | 3.713 |
+| Tập | Ảnh gốc | Kính | Mũ | Khẩu trang | Bất quy tắc | Tổng cặp |
+|---|---:|---:|---:|---:|---:|---:|
+| Train | 29.707 | 29.707 | 29.707 | 29.707 | 29.707 | 118.828 |
+| Validation | 3.713 | 3.713 | 3.713 | 3.713 | 3.713 | 14.852 |
+| Test | 3.713 | 3.713 | 3.713 | 3.713 | 3.713 | 14.852 |
 
-35 nhóm ảnh trùng byte thuộc cùng một split, không có tên ảnh giao nhau giữa các tập. Identity leakage chưa được kiểm chứng do thiếu ánh xạ đầy đủ từ tên ảnh sang danh tính; kết quả dưới đây được đánh giá với giả định không có identity leakage. V1 chỉ dùng mask kính. Danh sách split và báo cáo audit được cung cấp trong [`splits/`](splits/). Ảnh và mask gốc cần được tải theo điều kiện sử dụng của nguồn dữ liệu.
+Chia theo ảnh gốc với tỷ lệ xấp xỉ 80/10/10. Bốn mask của mỗi ảnh luôn thuộc cùng một tập. Kiểm tra không phát hiện ID hoặc ảnh trùng pixel xuyên tập, kể cả khi lật ngang. Cả 35 nhóm ảnh trùng byte đều nằm trọn trong một tập. Chưa xác minh sự tách biệt theo danh tính. [Báo cáo kiểm tra và danh sách chia tập](results/V2/audit/)
 
-Các thí nghiệm chạy trên Kaggle GPU Tesla T4, seed 42, learning rate coarse `1e-4` và fine `5e-5`. Validation dùng 100 ảnh để so sánh cấu hình. Bảng kết quả bên dưới dùng toàn bộ 3.713 ảnh test của V2 batch 2.
+Ảnh và mask được đổi kích thước từ 300 × 300 xuống 256 × 256. Mask dùng nội suy nearest-neighbor. Khi huấn luyện, ảnh và mask được lật ngang đồng bộ. Khi đánh giá, giữ nguyên hướng ảnh.
 
-## 4. Bốn cấu hình và ba thiết lập
+## 4. Bốn cấu hình và hai batch size
 
-Mỗi cấu hình E1–E4 được chạy một lần trong từng thiết lập. **4 × 3 = 12 lần chạy.** E3 và E4 dùng lại checkpoint Coarse của E1 và E2 tương ứng trong cùng thiết lập.
-
-- **V1 · batch 1** dùng mask kính, 37.133 cặp ảnh–mask.
-- **V2 · batch 1** dùng kính, mũ, khẩu trang và mask bất quy tắc trên cùng ảnh gốc và cùng cách chia tập như V1. Tổng cộng 148.532 cặp, gồm 118.828 train, 14.852 validation và 14.852 test.
-- **V2 · batch 2** dùng cùng dữ liệu và số bước như V2 batch 1, với số lượt mẫu gấp đôi.
-
-[Kiểm tra dữ liệu V2](results/V2/audit/multimask_audit.json) · [Notebook V2 batch 1](kaggle_run/dataset_v2/) · [Notebook V2 batch 2](kaggle_run/dataset_v2/batch2/)
+Mỗi cấu hình E1–E4 được huấn luyện với batch 1 và batch 2. E3 dùng Coarse E1 và E4 dùng Coarse E2 cùng batch size. Mỗi lần chạy trên Kaggle dùng seed 42, learning rate Coarse `1e-4` và Fine `5e-5`. Cả hai giai đoạn dùng NSGAN với BCELoss. Với cùng số bước, batch 2 xử lý gấp đôi số lượt ảnh–mask so với batch 1.
 
 | ID | Cấu hình | Coarse steps | Fine steps | Hole Loss | Nội dung thay đổi |
 |---|---|---:|---:|---:|---|
@@ -69,7 +63,7 @@ E1 và E2 có cùng ngân sách huấn luyện coarse; E3 và E4 có thêm cùng
 
 ## 5. Kết quả thực nghiệm
 
-### Kết quả test V2 · batch 2
+### Kết quả test · batch 2
 
 Cả bốn cấu hình được đánh giá trên **3.713 ảnh gốc × 4 loại mask = 14.852 cặp**, với 5 mẫu mỗi cặp. E1 và E2 dùng đầu ra Coarse, E3 và E4 dùng đầu ra Fine. Điểm tổng hợp là trung bình đều bốn loại mask. E4 được ghép từ hai phiên đánh giá (8.219 và 6.633 cặp), với chuỗi số ngẫu nhiên khởi tạo lại ở phiên thứ hai.
 
@@ -89,9 +83,9 @@ Cả bốn cấu hình được đánh giá trên **3.713 ảnh gốc × 4 loạ
 
 **E2** đạt Hole PSNR trung bình cao nhất trên test, hơn E1 **0,299 dB**. E4 dẫn đầu ở lớp mũ. Khi so sánh trên cùng mẫu đầu vào, Fine làm giảm Hole PSNR trung bình **0,325 dB** ở E3 và **0,227 dB** ở E4.
 
-[CSV test tổng hợp](results/V2/batch2/test/summary.csv) · [CSV theo loại mask](results/V2/batch2/test/summary_by_mask.csv) · [Notebook test V2 batch 1](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb)
+[CSV test tổng hợp](results/V2/batch2/test/summary.csv) · [CSV theo loại mask](results/V2/batch2/test/summary_by_mask.csv) · [Notebook test batch 1](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb)
 
-### Minh họa trên tập test V2 · E2 batch 2
+### Minh họa trên tập test · E2 batch 2
 
 Mỗi hàng trình bày ảnh gốc, ảnh bị che và ảnh phục hồi. Với mỗi loại mask, lấy ba ảnh test khác nhau có Hole PSNR cao nhất trong CSV Kaggle, sinh lại năm mẫu mỗi ảnh trên CPU với seed 42 rồi chọn mẫu đạt điểm cao nhất trong 15 kết quả. Điểm trên hình là điểm của mẫu sinh lại. Bảng trên tính trung bình trên toàn bộ tập test.
 
@@ -114,7 +108,7 @@ Mỗi hàng trình bày ảnh gốc, ảnh bị che và ảnh phục hồi. Vớ
 
 PSNR và Hole PSNR báo cáo trung bình theo từng ảnh và từng mẫu sinh, với `MAX=1` sau khi chuẩn hóa pixel. Hole MAE sử dụng số pixel vùng che làm mẫu số. Vì mô hình ghép lại vùng quan sát từ ảnh gốc, metrics toàn ảnh có thể đánh giá cao chất lượng tổng thể dù vùng cần phục hồi còn sai lệch. Hole PSNR và Hole MAE cung cấp đánh giá trực tiếp hơn về vùng cần phục hồi. Với 5 mẫu/ảnh, Pairwise LPIPS được tính từ 10 cặp mẫu khác nhau.
 
-Tham khảo phương pháp [SSIM – Wang et al., 2004](https://ece.uwaterloo.ca/~z70wang/publications/ssim.pdf) và [LPIPS – Zhang et al., CVPR 2018](https://arxiv.org/abs/1801.03924). Cách tính cụ thể của thực nghiệm E1–E4 nằm trong [`evaluate.py`](evaluate.py).
+Tham khảo phương pháp [SSIM – Wang et al., 2004](https://ece.uwaterloo.ca/~z70wang/publications/ssim.pdf) và [LPIPS – Zhang et al., CVPR 2018](https://arxiv.org/abs/1801.03924). Cách tính cụ thể của thực nghiệm E1–E4 nằm trong mã đánh giá đi kèm [notebook test](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_e4_test_bs2.ipynb).
 
 ### Đối chiếu với PGRINet gốc
 
@@ -129,49 +123,27 @@ Phần tóm tắt công khai của [bài báo PGRINet, Shi et al. (2026)](https:
 
 ## 6. Checkpoint và demo
 
-Các checkpoint cuối được lưu theo thực nghiệm. Mỗi bộ gồm Encoder, Generator và Discriminator tại `latest_net_E.pth`, `latest_net_G.pth`, `latest_net_D.pth`. [Manifest SHA-256](checkpoints/manifest.json) ghi kích thước và hash để xác minh trọng số.
+Mỗi bộ trọng số gồm Encoder, Generator và Discriminator. Sau khi clone repo, chạy `git lfs pull` để tải trọng số. Chọn thư mục theo batch size và kiểm tra SHA-256 trong manifest.
 
-Bảng dưới dùng đường dẫn V1. Với V2, thay `checkpoints/` bằng `checkpoints/V2/` cho batch 1 hoặc `checkpoints/V2/batch2/` cho batch 2. [SHA-256 V2 batch 1](checkpoints/V2/manifest.json) · [SHA-256 V2 batch 2](checkpoints/V2/batch2/manifest.json)
+- [Batch 1](checkpoints/V2/) · [Manifest](checkpoints/V2/manifest.json)
+- [Batch 2](checkpoints/V2/batch2/) · [Manifest](checkpoints/V2/batch2/manifest.json)
 
-| Cấu hình | Coarse checkpoint | Fine checkpoint |
+| Cấu hình | Coarse | Fine |
 |---|---|---|
-| E1 | `checkpoints/E1/baseline/` | — |
-| E2 | `checkpoints/E2/baseline/` | — |
-| E3 | `checkpoints/E1/baseline/` | `checkpoints/E3/refine/` |
-| E4 | `checkpoints/E2/baseline/` | `checkpoints/E4/refine/` |
+| E1 | `E1/baseline/` | — |
+| E2 | `E2/baseline/` | — |
+| E3 | `E1/baseline/` | `E3/refine/` |
+| E4 | `E2/baseline/` | `E4/refine/` |
 
-Checkpoint được quản lý bằng Git LFS. Sau khi clone, chạy `git lfs pull` để tải trọng số thực. Các checkpoint trung gian vẫn có thể truy xuất từ bản lưu output của Kaggle.
+### Demo trên Kaggle
 
-### Cài đặt và chuẩn bị dữ liệu
-
-Sử dụng Python và PyTorch/torchvision tương thích với GPU của môi trường. `requirements.txt` chứa các phiên bản từ dự án gốc; notebook Kaggle đã chạy thành công trên môi trường PyTorch có sẵn của Kaggle và cài bổ sung các package cần thiết. Ví dụ môi trường chạy đánh giá hoặc demo:
-
-```bash
-pip install torch torchvision
-pip install numpy pillow einops dominate imageio opencv-python tqdm lpips scikit-image matplotlib pandas gdown
-```
-
-Tải ảnh và mask kính từ [README gốc PGRINet](https://github.com/sys706/PGRINet#datasets), giải nén vào `datasets/images/` và `datasets/mask_eyeglasses/`. Tên file ảnh và mask cần khớp; mask sử dụng 1 (hoặc 255) cho vùng che. Có thể tạo danh sách ba ảnh mẫu từ tập test:
-
-```bash
-python -c "import numpy as np; np.save('demo_names.npy', np.load('splits/test_names.npy', allow_pickle=False)[:3])"
-```
-
-Chạy demo E2 từ thư mục gốc của repo:
-
-```bash
-python test_coarse.py --img_file datasets/images --mask_file datasets/mask_eyeglasses --trainData demo_names.npy --checkpoints_dir checkpoints/E2 --name baseline --gpu_ids 0 --display_id 0 --nThreads 0 --no_shuffle --nsampling 5 --results_dir demo_outputs/E2
-```
-
-Chạy demo E4 sử dụng coarse E2 và Fine E4:
-
-```bash
-python test_fine.py --img_file datasets/images --mask_file datasets/mask_eyeglasses --trainData demo_names.npy --checkpoints_dir checkpoints/E2 --name baseline --checkpoints_dir_fine checkpoints/E4 --name_fine refine --fine_mean --gpu_ids 0 --display_id 0 --nThreads 0 --no_shuffle --nsampling 5 --results_dir demo_outputs/E4
-```
+Import [notebook demo E2 batch 2](kaggle_run/dataset_v2/batch2/pgrin_v2_e2_demo_bs2.ipynb). Thêm trọng số E2 batch 2 và dataset chứa ảnh cùng mask qua **Add Input**. Điền `IMAGE_PATH` và `MASK_PATH` ở cell đầu. Mask trắng đánh dấu vùng cần phục hồi, mask đen đánh dấu vùng giữ lại. Kiểm tra ảnh xem trước rồi chạy các cell còn lại để xuất `restored.png`.
 
 ### Notebook Kaggle
 
-- [E1](kaggle_run/pgrin_e1.ipynb), [E2](kaggle_run/pgrin_e2.ipynb), [E3](kaggle_run/pgrin_e3.ipynb), [E4](kaggle_run/pgrin_e4.ipynb).
-- E3 cần output E1, E4 cần output E2. Thêm notebook output tương ứng trong Kaggle Add Input.
-- `evaluate.py` hỗ trợ đánh giá coarse/fine và xuất CSV, `audit_data.py` kiểm tra dữ liệu và tạo split.
+Bật GPU và Internet để tải dữ liệu, huấn luyện hoặc đánh giá. Khi chạy E3 hoặc E4, thêm output Coarse tương ứng qua **Add Input → Notebook**.
 
+| Batch | Huấn luyện | Đánh giá test |
+|---|---|---|
+| 1 | [E1](kaggle_run/dataset_v2/pgrin_v2_e1.ipynb), [E2](kaggle_run/dataset_v2/pgrin_v2_e2.ipynb), [E3](kaggle_run/dataset_v2/pgrin_v2_e3.ipynb), [E4](kaggle_run/dataset_v2/pgrin_v2_e4.ipynb) | [E1–E4](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb) |
+| 2 | [E1](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_bs2.ipynb), [E2](kaggle_run/dataset_v2/batch2/pgrin_v2_e2_bs2.ipynb), [E3](kaggle_run/dataset_v2/batch2/pgrin_v2_e3_bs2.ipynb), [E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e4_bs2.ipynb) | [E1–E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_e4_test_bs2.ipynb) |
