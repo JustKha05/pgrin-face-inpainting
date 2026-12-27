@@ -1,0 +1,15 @@
+{
+  "dataset": "V2",
+  "split": "test",
+  "experiment": "E1",
+  "training_batch_size": 2,
+  "pairs": 14852,
+  "samples_per_pair": 5,
+  "split_sha256": "f503d47ffe156fd95c72304e6f1f0915fba8ad70c4217067e32ba0b3db2f5f94",
+  "coarse_sha256": {
+    "D": "9387c5bac4bc5b7122fee713481b05300c49c40dec38954d202b21b8d0df4ffb",
+    "E": "22ab7c6e92cf9f09c0602864e7ccc734ead229590cce310c736361ed6360d0a8",
+    "G": "6351b637267d4fddbc476ec91619488f927c535b0fbe4b3b6e8477d3dc7ec581"
+  },
+  "fine_sha256": null
+}

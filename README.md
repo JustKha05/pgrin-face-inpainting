@@ -105,11 +105,33 @@ PSNR và Hole PSNR tính bằng dB. Pairwise LPIPS đo độ đa dạng giữa c
 | V2 · 2 | E3 | 17.990 | 14.949 | 13.939 | 17.489 |
 | V2 · 2 | E4 | 18.484 | 15.362 | 14.250 | 17.894 |
 
-### Nhận xét
+### Nhận xét trên validation
 
 - **Hole Loss.** E2 tăng Hole PSNR so với E1 lần lượt 0.693, 0.364 và 0.301 dB trên V1 batch 1, V2 batch 1 và V2 batch 2. Ở V2 batch 1, E1 có LPIPS toàn ảnh thấp nhất.
 - **Batch size.** Trên V2, tăng batch từ 1 lên 2 giúp E2 tăng 0.499 dB trung bình và 1.086 dB ở lớp kính. Số lượt ảnh–mask cũng tăng gấp đôi. Pairwise LPIPS của E2 giảm từ 0.02254 xuống 0.01313, cho thấy các mẫu sinh ít đa dạng hơn.
 - **Fine.** Khi so sánh theo cặp với Coarse trong cùng lần đánh giá, Fine làm giảm Hole PSNR ở cả ba thiết lập. Mức giảm của E3 lần lượt là 0.430, 0.419 và 0.479 dB, của E4 là 0.323, 0.565 và 0.373 dB. [Chi tiết V1 E3](results/E3/comparison_coarse_fine.csv) · [V1 E4](results/E4/comparison_coarse_fine.csv) · [V2 batch 1](results/V2/) · [V2 batch 2](results/V2/batch2/)
+
+### Kết quả test V2 · batch 2
+
+Cả bốn cấu hình được đánh giá trên **3.713 ảnh gốc × 4 loại mask = 14.852 cặp**, với 5 mẫu mỗi cặp. E1 và E2 dùng đầu ra Coarse, E3 và E4 dùng đầu ra Fine. Điểm tổng hợp là trung bình đều bốn loại mask. E4 được ghép từ hai phiên đánh giá (8.219 và 6.633 cặp), với chuỗi số ngẫu nhiên khởi tạo lại ở phiên thứ hai.
+
+| ID | PSNR ↑ (dB) | Hole PSNR ↑ (dB) | Hole MAE ↓ | SSIM ↑ | LPIPS ↓ | Pairwise LPIPS | Best-of-5 Hole PSNR ↑ (dB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [E1](results/V2/batch2/test/E1/) | 20.767 | 16.332 | 0.11619 | **0.80109** | 0.15467 | 0.01137 | 16.378 |
+| [E2](results/V2/batch2/test/E2/) | **21.066** | **16.631** | **0.11106** | 0.80101 | **0.15229** | 0.01287 | **16.674** |
+| [E3](results/V2/batch2/test/E3/) | 20.442 | 16.007 | 0.12132 | 0.79343 | 0.16064 | 0.01152 | 16.056 |
+| [E4](results/V2/batch2/test/E4/) | 20.839 | 16.404 | 0.11466 | 0.79690 | 0.15761 | 0.01237 | 16.450 |
+
+| Hole PSNR (dB) | Kính | Mũ | Khẩu trang | Bất quy tắc | Validation | Test |
+|---|---:|---:|---:|---:|---:|---:|
+| E1 | 18.747 | 14.606 | 13.924 | 18.053 | 16.570 | 16.332 |
+| E2 | 18.956 | 15.083 | 14.279 | 18.208 | 16.871 | 16.631 |
+| E3 | 18.037 | 14.694 | 13.805 | 17.495 | 16.092 | 16.007 |
+| E4 | 18.461 | 15.222 | 14.114 | 17.819 | 16.498 | 16.404 |
+
+**E2** đạt Hole PSNR trung bình cao nhất trên test, hơn E1 **0,299 dB**. E4 dẫn đầu ở lớp mũ. Khi so sánh trên cùng mẫu đầu vào, Fine làm giảm Hole PSNR trung bình **0,325 dB** ở E3 và **0,227 dB** ở E4. Validation dùng 100 ảnh mỗi loại, test dùng toàn bộ 3.713 ảnh mỗi loại.
+
+[CSV test tổng hợp](results/V2/batch2/test/summary.csv) · [CSV theo loại mask](results/V2/batch2/test/summary_by_mask.csv) · [Notebook test V2 batch 1](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb)
 
 ### Minh họa định tính
 
