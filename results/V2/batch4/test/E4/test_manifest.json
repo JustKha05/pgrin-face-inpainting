@@ -1,0 +1,17 @@
+{
+  "experiment": "E4",
+  "training_batch_size": 4,
+  "pairs": 14852,
+  "samples_per_pair": 5,
+  "split_sha256": "f503d47ffe156fd95c72304e6f1f0915fba8ad70c4217067e32ba0b3db2f5f94",
+  "weights": {
+    "E": "eda97b1e4de4dc295f126f138c9f65012d40c783fede16f8996ac73ae9eca5a3",
+    "G": "a629caff223f40625a78a6d478178a3cf7ee7a93a35803fbfd772ba43eb9d6c7",
+    "D": "67a5f70d289fb744105a44b2871c21d4b4ea3f60bd1e94f782054e655fd706cf"
+  },
+  "shards": 2,
+  "seed_per_shard": [
+    42,
+    43
+  ]
+}

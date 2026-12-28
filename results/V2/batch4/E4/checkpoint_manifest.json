@@ -1,0 +1,16 @@
+{
+  "dataset": "V2",
+  "experiment": "E4",
+  "steps": 5000,
+  "hole_weight": 1,
+  "weights": {
+    "E": "eda97b1e4de4dc295f126f138c9f65012d40c783fede16f8996ac73ae9eca5a3",
+    "G": "a629caff223f40625a78a6d478178a3cf7ee7a93a35803fbfd772ba43eb9d6c7",
+    "D": "67a5f70d289fb744105a44b2871c21d4b4ea3f60bd1e94f782054e655fd706cf"
+  },
+  "coarse_weights": {
+    "E": "6a3db8423989870f4d50d98aaebfccf823b775741805ffefefa8660e360604d1",
+    "G": "d0cb121480e95b97f5dd1c7649a9aa2cdfafd256d8f8a9f4109b68e52ba8733c",
+    "D": "c4c13aa0ec951452908f55b344b021b791b8d85f72dc3156aa1e959414a5d80f"
+  }
+}

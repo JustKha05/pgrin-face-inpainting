@@ -1,8 +1,8 @@
 # PGRIN Face Inpainting
 
-Đồ án phục hồi vùng khuôn mặt bị che khuất bằng PGRINet, kết hợp Transformer, mô hình sinh xác suất và GAN. Dự án đánh giá **4 cấu hình (E1–E4) với 2 batch size, tổng cộng 8 lần huấn luyện** để khảo sát ảnh hưởng của Hole Loss và giai đoạn Fine đối với chất lượng phục hồi và độ đa dạng của ảnh sinh.
+Đồ án phục hồi vùng khuôn mặt bị che khuất bằng PGRINet, kết hợp Transformer, mô hình sinh xác suất và GAN. Dự án đánh giá **4 cấu hình (E1–E4) với 3 batch size, tổng cộng 12 lần huấn luyện** để khảo sát ảnh hưởng của Hole Loss và giai đoạn Fine đối với chất lượng phục hồi và độ đa dạng của ảnh sinh.
 
-**Kết quả trên test batch 2.** E2 đạt Hole PSNR trung bình cao nhất (**16.631 dB**) và Hole MAE thấp nhất (**0.11106**) trong bốn cấu hình. [Xem bảng kết quả](#5-kết-quả-thực-nghiệm)
+**Kết quả trên test batch 4.** E2 đạt Hole PSNR trung bình cao nhất (**17.171 dB**) và Hole MAE thấp nhất (**0.10449**) trong 12 lần chạy. [Xem bảng kết quả](#5-kết-quả-thực-nghiệm)
 
 ## 1. Mô hình
 
@@ -48,9 +48,9 @@ Chia theo ảnh gốc với tỷ lệ xấp xỉ 80/10/10. Bốn mask của mỗ
 
 Ảnh và mask được đổi kích thước từ 300 × 300 xuống 256 × 256. Mask dùng nội suy nearest-neighbor. Khi huấn luyện, ảnh và mask được lật ngang đồng bộ. Khi đánh giá, giữ nguyên hướng ảnh.
 
-## 4. Bốn cấu hình và hai batch size
+## 4. Bốn cấu hình và ba batch size
 
-Mỗi cấu hình E1–E4 được huấn luyện với batch 1 và batch 2. E3 dùng Coarse E1 và E4 dùng Coarse E2 cùng batch size. Mỗi lần chạy trên Kaggle dùng seed 42, learning rate Coarse `1e-4` và Fine `5e-5`. Cả hai giai đoạn dùng NSGAN với BCELoss. Với cùng số bước, batch 2 xử lý gấp đôi số lượt ảnh–mask so với batch 1.
+Mỗi cấu hình E1–E4 được huấn luyện với batch 1, 2 và 4. E3 dùng Coarse E1 và E4 dùng Coarse E2 cùng batch size. Mỗi lần chạy trên Kaggle dùng seed 42, learning rate Coarse `1e-4` và Fine `5e-5`. Cả hai giai đoạn dùng NSGAN với BCELoss. Với cùng số bước, batch 4 xử lý gấp đôi số lượt ảnh–mask so với batch 2 và gấp bốn lần batch 1. Batch 4 dùng một GPU cho Coarse, hai GPU cho Fine và chia test thành hai phần với seed 42 và 43.
 
 | ID | Cấu hình | Coarse steps | Fine steps | Hole Loss | Nội dung thay đổi |
 |---|---|---:|---:|---:|---|
@@ -63,7 +63,7 @@ E1 và E2 có cùng ngân sách huấn luyện coarse; E3 và E4 có thêm cùng
 
 ## 5. Kết quả thực nghiệm
 
-### Kết quả test · batch 1 và batch 2
+### Kết quả test · batch 1, 2 và 4
 
 Cả bốn cấu hình được đánh giá trên **3.713 ảnh gốc × 4 loại mask = 14.852 cặp**, với 5 mẫu mỗi cặp. E1 và E2 dùng đầu ra Coarse, E3 và E4 dùng đầu ra Fine. Điểm tổng hợp là trung bình đều bốn loại mask. E4 được ghép từ hai phiên cho mỗi batch (8.356 + 6.496 cặp ở batch 1 và 8.219 + 6.633 cặp ở batch 2). Chuỗi số ngẫu nhiên được khởi tạo lại ở phiên thứ hai.
 
@@ -77,6 +77,10 @@ Cả bốn cấu hình được đánh giá trên **3.713 ảnh gốc × 4 loạ
 | 2 | [E2](results/V2/batch2/test/E2/) | **21.066** | **16.631** | **0.11106** | 0.80101 | **0.15229** | 0.01287 | **16.674** |
 | 2 | [E3](results/V2/batch2/test/E3/) | 20.442 | 16.007 | 0.12132 | 0.79343 | 0.16064 | 0.01152 | 16.056 |
 | 2 | [E4](results/V2/batch2/test/E4/) | 20.839 | 16.404 | 0.11466 | 0.79690 | 0.15761 | 0.01237 | 16.450 |
+| 4 | [E1](results/V2/batch4/test/E1/) | 21.309 | 16.874 | 0.10738 | 0.80632 | **0.13945** | 0.00751 | 16.916 |
+| 4 | [E2](results/V2/batch4/test/E2/) | **21.606** | **17.171** | **0.10449** | **0.80788** | 0.13995 | 0.00975 | **17.209** |
+| 4 | [E3](results/V2/batch4/test/E3/) | 21.000 | 16.565 | 0.11210 | 0.80218 | 0.14557 | 0.00761 | 16.609 |
+| 4 | [E4](results/V2/batch4/test/E4/) | 21.354 | 16.920 | 0.10677 | 0.80588 | 0.14515 | 0.00979 | 16.962 |
 
 | Batch | Hole PSNR (dB) | Kính | Mũ | Khẩu trang | Bất quy tắc | Trung bình |
 |---|---|---:|---:|---:|---:|---:|
@@ -88,10 +92,14 @@ Cả bốn cấu hình được đánh giá trên **3.713 ảnh gốc × 4 loạ
 | 2 | E2 | 18.956 | 15.083 | 14.279 | 18.208 | 16.631 |
 | 2 | E3 | 18.037 | 14.694 | 13.805 | 17.495 | 16.007 |
 | 2 | E4 | 18.461 | 15.222 | 14.114 | 17.819 | 16.404 |
+| 4 | E1 | 19.188 | 15.186 | 14.441 | 18.683 | 16.874 |
+| 4 | E2 | 19.401 | 15.600 | 14.828 | 18.855 | 17.171 |
+| 4 | E3 | 18.609 | 15.192 | 14.352 | 18.109 | 16.565 |
+| 4 | E4 | 19.004 | 15.573 | 14.729 | 18.373 | 16.920 |
 
-**E2** đạt Hole PSNR trung bình cao nhất ở cả hai batch. Từ batch 1 lên batch 2, E2 tăng **0,347 dB**. Ở batch 2, E2 hơn E1 **0,299 dB** và E4 dẫn đầu ở lớp mũ. Ở batch 2, khi so sánh trên cùng mẫu đầu vào, Fine làm giảm Hole PSNR trung bình **0,325 dB** ở E3 và **0,227 dB** ở E4.
+**E2** dẫn đầu về Hole PSNR ở cả ba batch. Từ batch 1 đến batch 4, E2 tăng từ 16,284 lên 17,171 dB. Khi so sánh trên cùng mẫu ở batch 4, Fine giảm 0,309 dB ở E3 và 0,251 dB ở E4. Batch 4 dùng nhiều lượt mẫu hơn nên mức tăng chưa thể quy riêng cho batch size.
 
-[CSV batch 1](results/V2/test/summary.csv) · [Theo mask batch 1](results/V2/test/summary_by_mask.csv) · [CSV batch 2](results/V2/batch2/test/summary.csv) · [CSV theo loại mask](results/V2/batch2/test/summary_by_mask.csv) · [Notebook test batch 1](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb)
+[CSV batch 1](results/V2/test/summary.csv) · [CSV batch 2](results/V2/batch2/test/summary.csv) · [CSV batch 4](results/V2/batch4/test/summary.csv) · [Điểm theo mask batch 4](results/V2/batch4/test/summary_by_mask.csv)
 
 ### Minh họa trên tập test · E2 batch 2
 
@@ -136,6 +144,8 @@ Mỗi bộ trọng số gồm Encoder, Generator và Discriminator. Sau khi clon
 - [Batch 1](checkpoints/V2/) · [Manifest](checkpoints/V2/manifest.json)
 - [Batch 2](checkpoints/V2/batch2/) · [Manifest](checkpoints/V2/batch2/manifest.json)
 
+- [Batch 4](checkpoints/V2/batch4/) · [Manifest](checkpoints/V2/batch4/manifest.json)
+
 | Cấu hình | Coarse | Fine |
 |---|---|---|
 | E1 | `E1/baseline/` | — |
@@ -145,7 +155,7 @@ Mỗi bộ trọng số gồm Encoder, Generator và Discriminator. Sau khi clon
 
 ### Demo trên Kaggle
 
-Import [notebook demo E2 batch 2](kaggle_run/dataset_v2/batch2/pgrin_v2_e2_demo_bs2.ipynb). Thêm trọng số E2 batch 2 và dataset chứa ảnh cùng mask qua **Add Input**. Điền `IMAGE_PATH` và `MASK_PATH` ở cell đầu. Mask trắng đánh dấu vùng cần phục hồi, mask đen đánh dấu vùng giữ lại. Kiểm tra ảnh xem trước rồi chạy các cell còn lại để xuất `restored.png`.
+Import [notebook demo E2 batch 4](kaggle_run/dataset_v2/batch4/pgrin_v2_e2_demo_bs4.ipynb). Thêm trọng số E2 batch 4 và dataset chứa ảnh cùng mask qua **Add Input**. Điền `IMAGE_PATH` và `MASK_PATH` ở cell đầu. Mask trắng đánh dấu vùng cần phục hồi, mask đen đánh dấu vùng giữ lại. Kiểm tra ảnh xem trước rồi chạy các cell còn lại để xuất `restored.png`.
 
 ### Notebook Kaggle
 
@@ -153,13 +163,6 @@ Bật GPU và Internet để tải dữ liệu, huấn luyện hoặc đánh gi�
 
 | Batch | Huấn luyện | Đánh giá test |
 |---|---|---|
-| 1 | 1 | E1 | 20.294 | 15.859 | 0.12317 | 0.78763 | **0.17077** | 0.02044 | 15.927 |
-| 1 | E2 | **20.719** | **16.284** | **0.11657** | **0.78978** | 0.17293 | 0.02216 | **16.352** |
-| 1 | E3 | 20.003 | 15.568 | 0.12966 | 0.78394 | 0.17760 | 0.01755 | 15.635 |
-| 1 | [E4](results/V2/test/E4/) | 20.232 | 15.797 | 0.12529 | 0.78474 | 0.18073 | 0.01932 | 15.864 |
-| 2 | [E1](kaggle_run/dataset_v2/pgrin_v2_e1.ipynb), [E2](kaggle_run/dataset_v2/pgrin_v2_e2.ipynb), [E3](kaggle_run/dataset_v2/pgrin_v2_e3.ipynb), [E4](kaggle_run/dataset_v2/pgrin_v2_e4.ipynb) | 2 | [E1–E4](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb) |
-| 2 | 1 | E1 | 20.294 | 15.859 | 0.12317 | 0.78763 | **0.17077** | 0.02044 | 15.927 |
-| 1 | E2 | **20.719** | **16.284** | **0.11657** | **0.78978** | 0.17293 | 0.02216 | **16.352** |
-| 1 | E3 | 20.003 | 15.568 | 0.12966 | 0.78394 | 0.17760 | 0.01755 | 15.635 |
-| 1 | [E4](results/V2/test/E4/) | 20.232 | 15.797 | 0.12529 | 0.78474 | 0.18073 | 0.01932 | 15.864 |
-| 2 | [E1](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_bs2.ipynb), [E2](kaggle_run/dataset_v2/batch2/pgrin_v2_e2_bs2.ipynb), [E3](kaggle_run/dataset_v2/batch2/pgrin_v2_e3_bs2.ipynb), [E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e4_bs2.ipynb) | 2 | [E1–E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_e4_test_bs2.ipynb) |
+| 1 | [E1](kaggle_run/dataset_v2/pgrin_v2_e1.ipynb), [E2](kaggle_run/dataset_v2/pgrin_v2_e2.ipynb), [E3](kaggle_run/dataset_v2/pgrin_v2_e3.ipynb), [E4](kaggle_run/dataset_v2/pgrin_v2_e4.ipynb) | [E1–E4](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb) |
+| 2 | [E1](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_bs2.ipynb), [E2](kaggle_run/dataset_v2/batch2/pgrin_v2_e2_bs2.ipynb), [E3](kaggle_run/dataset_v2/batch2/pgrin_v2_e3_bs2.ipynb), [E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e4_bs2.ipynb) | [E1–E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_e4_test_bs2.ipynb) |
+| 4 | [E1](kaggle_run/dataset_v2/batch4/pgrin_v2_e1_bs4_train_test.ipynb), [E2](kaggle_run/dataset_v2/batch4/pgrin_v2_e2_bs4_train_test.ipynb), [E3](kaggle_run/dataset_v2/batch4/pgrin_v2_e3_bs4_train_test_2gpu.ipynb), [E4](kaggle_run/dataset_v2/batch4/pgrin_v2_e4_bs4_train_test_2gpu.ipynb) | Tích hợp trong từng notebook. E4 cần output E2 và E3 để ghép bảng. |
