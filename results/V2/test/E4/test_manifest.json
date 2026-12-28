@@ -1,0 +1,21 @@
+{
+  "resumed_pairs": 8356,
+  "rng_restarted": true,
+  "dataset": "V2",
+  "split": "test",
+  "experiment": "E4",
+  "training_batch_size": 1,
+  "pairs": 14852,
+  "samples_per_pair": 5,
+  "split_sha256": "f503d47ffe156fd95c72304e6f1f0915fba8ad70c4217067e32ba0b3db2f5f94",
+  "coarse_sha256": {
+    "E": "873121bc633eefb62c8557d82a59de8e392fe999c26f4aa0309837d695b109b5",
+    "G": "0c7fbc5f5e3a85d019652535734ccef3f17a81a3d36702c37f7d0637cfb0adf8",
+    "D": "f4c8f4adc3ba27803c053777031082053b4076d81518f0cc90b7f13549173938"
+  },
+  "fine_sha256": {
+    "E": "3e88c4c527f616a2d8abe58fc0352d19ed5df9cd9c47aab53cf8717202ac82fb",
+    "G": "6deb71b1693e673119c7f61fbfbee31adce5339e1d6bfde41788a548eb8411d1",
+    "D": "19a3b6dd60f614cc4d8e0dcc681f6ac68499a89acfc8a08359f61b82f9980abf"
+  }
+}

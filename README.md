@@ -39,7 +39,7 @@ Trong E2 và E4, trọng số `lambda_hole=1`. Loss này được kết hợp v�
 Bộ dữ liệu gồm **37.133 ảnh gốc** và **148.532 cặp ảnh–mask**. Mỗi ảnh có bốn loại che khuất. Ảnh và mask kính, mũ, khẩu trang lấy từ [PGRINet](https://github.com/sys706/PGRINet#datasets). Notebook tạo mask bất quy tắc theo tên ảnh và seed 42 để tái lập cùng một vùng che.
 
 | Tập | Ảnh gốc | Kính | Mũ | Khẩu trang | Bất quy tắc | Tổng cặp |
-|---|---:|---:|---:|---:|---:|---:|
+|---|---|---|---|---|---|---|
 | Train | 29.707 | 29.707 | 29.707 | 29.707 | 29.707 | 118.828 |
 | Validation | 3.713 | 3.713 | 3.713 | 3.713 | 3.713 | 14.852 |
 | Test | 3.713 | 3.713 | 3.713 | 3.713 | 3.713 | 14.852 |
@@ -63,27 +63,35 @@ E1 và E2 có cùng ngân sách huấn luyện coarse; E3 và E4 có thêm cùng
 
 ## 5. Kết quả thực nghiệm
 
-### Kết quả test · batch 2
+### Kết quả test · batch 1 và batch 2
 
-Cả bốn cấu hình được đánh giá trên **3.713 ảnh gốc × 4 loại mask = 14.852 cặp**, với 5 mẫu mỗi cặp. E1 và E2 dùng đầu ra Coarse, E3 và E4 dùng đầu ra Fine. Điểm tổng hợp là trung bình đều bốn loại mask. E4 được ghép từ hai phiên đánh giá (8.219 và 6.633 cặp), với chuỗi số ngẫu nhiên khởi tạo lại ở phiên thứ hai.
+Cả bốn cấu hình được đánh giá trên **3.713 ảnh gốc × 4 loại mask = 14.852 cặp**, với 5 mẫu mỗi cặp. E1 và E2 dùng đầu ra Coarse, E3 và E4 dùng đầu ra Fine. Điểm tổng hợp là trung bình đều bốn loại mask. E4 được ghép từ hai phiên cho mỗi batch (8.356 + 6.496 cặp ở batch 1 và 8.219 + 6.633 cặp ở batch 2). Chuỗi số ngẫu nhiên được khởi tạo lại ở phiên thứ hai.
 
-| ID | PSNR ↑ (dB) | Hole PSNR ↑ (dB) | Hole MAE ↓ | SSIM ↑ | LPIPS ↓ | Pairwise LPIPS | Best-of-5 Hole PSNR ↑ (dB) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| [E1](results/V2/batch2/test/E1/) | 20.767 | 16.332 | 0.11619 | **0.80109** | 0.15467 | 0.01137 | 16.378 |
-| [E2](results/V2/batch2/test/E2/) | **21.066** | **16.631** | **0.11106** | 0.80101 | **0.15229** | 0.01287 | **16.674** |
-| [E3](results/V2/batch2/test/E3/) | 20.442 | 16.007 | 0.12132 | 0.79343 | 0.16064 | 0.01152 | 16.056 |
-| [E4](results/V2/batch2/test/E4/) | 20.839 | 16.404 | 0.11466 | 0.79690 | 0.15761 | 0.01237 | 16.450 |
+| Batch | ID | PSNR ↑ (dB) | Hole PSNR ↑ (dB) | Hole MAE ↓ | SSIM ↑ | LPIPS ↓ | Pairwise LPIPS | Best-of-5 Hole PSNR ↑ (dB) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | E1 | 20.294 | 15.859 | 0.12317 | 0.78763 | **0.17077** | 0.02044 | 15.927 |
+| 1 | E2 | **20.719** | **16.284** | **0.11657** | **0.78978** | 0.17293 | 0.02216 | **16.352** |
+| 1 | E3 | 20.003 | 15.568 | 0.12966 | 0.78394 | 0.17760 | 0.01755 | 15.635 |
+| 1 | [E4](results/V2/test/E4/) | 20.232 | 15.797 | 0.12529 | 0.78474 | 0.18073 | 0.01932 | 15.864 |
+| 2 | [E1](results/V2/batch2/test/E1/) | 20.767 | 16.332 | 0.11619 | **0.80109** | 0.15467 | 0.01137 | 16.378 |
+| 2 | [E2](results/V2/batch2/test/E2/) | **21.066** | **16.631** | **0.11106** | 0.80101 | **0.15229** | 0.01287 | **16.674** |
+| 2 | [E3](results/V2/batch2/test/E3/) | 20.442 | 16.007 | 0.12132 | 0.79343 | 0.16064 | 0.01152 | 16.056 |
+| 2 | [E4](results/V2/batch2/test/E4/) | 20.839 | 16.404 | 0.11466 | 0.79690 | 0.15761 | 0.01237 | 16.450 |
 
-| Hole PSNR (dB) | Kính | Mũ | Khẩu trang | Bất quy tắc | Trung bình |
-|---|---:|---:|---:|---:|---:|
-| E1 | 18.747 | 14.606 | 13.924 | 18.053 | 16.332 |
-| E2 | 18.956 | 15.083 | 14.279 | 18.208 | 16.631 |
-| E3 | 18.037 | 14.694 | 13.805 | 17.495 | 16.007 |
-| E4 | 18.461 | 15.222 | 14.114 | 17.819 | 16.404 |
+| Batch | Hole PSNR (dB) | Kính | Mũ | Khẩu trang | Bất quy tắc | Trung bình |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | E1 | 17.251 | 14.713 | 14.060 | 17.411 | 15.859 |
+| 1 | E2 | 17.905 | 14.990 | 14.329 | 17.914 | 16.284 |
+| 1 | E3 | 16.920 | 14.505 | 13.863 | 16.984 | 15.568 |
+| 1 | E4 | 17.189 | 14.726 | 14.157 | 17.117 | 15.797 |
+| 2 | E1 | 18.747 | 14.606 | 13.924 | 18.053 | 16.332 |
+| 2 | E2 | 18.956 | 15.083 | 14.279 | 18.208 | 16.631 |
+| 2 | E3 | 18.037 | 14.694 | 13.805 | 17.495 | 16.007 |
+| 2 | E4 | 18.461 | 15.222 | 14.114 | 17.819 | 16.404 |
 
-**E2** đạt Hole PSNR trung bình cao nhất trên test, hơn E1 **0,299 dB**. E4 dẫn đầu ở lớp mũ. Khi so sánh trên cùng mẫu đầu vào, Fine làm giảm Hole PSNR trung bình **0,325 dB** ở E3 và **0,227 dB** ở E4.
+**E2** đạt Hole PSNR trung bình cao nhất ở cả hai batch. Từ batch 1 lên batch 2, E2 tăng **0,347 dB**. Ở batch 2, E2 hơn E1 **0,299 dB** và E4 dẫn đầu ở lớp mũ. Ở batch 2, khi so sánh trên cùng mẫu đầu vào, Fine làm giảm Hole PSNR trung bình **0,325 dB** ở E3 và **0,227 dB** ở E4.
 
-[CSV test tổng hợp](results/V2/batch2/test/summary.csv) · [CSV theo loại mask](results/V2/batch2/test/summary_by_mask.csv) · [Notebook test batch 1](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb)
+[CSV batch 1](results/V2/test/summary.csv) · [Theo mask batch 1](results/V2/test/summary_by_mask.csv) · [CSV batch 2](results/V2/batch2/test/summary.csv) · [CSV theo loại mask](results/V2/batch2/test/summary_by_mask.csv) · [Notebook test batch 1](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb)
 
 ### Minh họa trên tập test · E2 batch 2
 
@@ -145,5 +153,13 @@ Bật GPU và Internet để tải dữ liệu, huấn luyện hoặc đánh gi�
 
 | Batch | Huấn luyện | Đánh giá test |
 |---|---|---|
-| 1 | [E1](kaggle_run/dataset_v2/pgrin_v2_e1.ipynb), [E2](kaggle_run/dataset_v2/pgrin_v2_e2.ipynb), [E3](kaggle_run/dataset_v2/pgrin_v2_e3.ipynb), [E4](kaggle_run/dataset_v2/pgrin_v2_e4.ipynb) | [E1–E4](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb) |
-| 2 | [E1](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_bs2.ipynb), [E2](kaggle_run/dataset_v2/batch2/pgrin_v2_e2_bs2.ipynb), [E3](kaggle_run/dataset_v2/batch2/pgrin_v2_e3_bs2.ipynb), [E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e4_bs2.ipynb) | [E1–E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_e4_test_bs2.ipynb) |
+| 1 | 1 | E1 | 20.294 | 15.859 | 0.12317 | 0.78763 | **0.17077** | 0.02044 | 15.927 |
+| 1 | E2 | **20.719** | **16.284** | **0.11657** | **0.78978** | 0.17293 | 0.02216 | **16.352** |
+| 1 | E3 | 20.003 | 15.568 | 0.12966 | 0.78394 | 0.17760 | 0.01755 | 15.635 |
+| 1 | [E4](results/V2/test/E4/) | 20.232 | 15.797 | 0.12529 | 0.78474 | 0.18073 | 0.01932 | 15.864 |
+| 2 | [E1](kaggle_run/dataset_v2/pgrin_v2_e1.ipynb), [E2](kaggle_run/dataset_v2/pgrin_v2_e2.ipynb), [E3](kaggle_run/dataset_v2/pgrin_v2_e3.ipynb), [E4](kaggle_run/dataset_v2/pgrin_v2_e4.ipynb) | 2 | [E1–E4](kaggle_run/dataset_v2/pgrin_v2_e1_e4_test_bs1.ipynb) |
+| 2 | 1 | E1 | 20.294 | 15.859 | 0.12317 | 0.78763 | **0.17077** | 0.02044 | 15.927 |
+| 1 | E2 | **20.719** | **16.284** | **0.11657** | **0.78978** | 0.17293 | 0.02216 | **16.352** |
+| 1 | E3 | 20.003 | 15.568 | 0.12966 | 0.78394 | 0.17760 | 0.01755 | 15.635 |
+| 1 | [E4](results/V2/test/E4/) | 20.232 | 15.797 | 0.12529 | 0.78474 | 0.18073 | 0.01932 | 15.864 |
+| 2 | [E1](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_bs2.ipynb), [E2](kaggle_run/dataset_v2/batch2/pgrin_v2_e2_bs2.ipynb), [E3](kaggle_run/dataset_v2/batch2/pgrin_v2_e3_bs2.ipynb), [E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e4_bs2.ipynb) | 2 | [E1–E4](kaggle_run/dataset_v2/batch2/pgrin_v2_e1_e4_test_bs2.ipynb) |
